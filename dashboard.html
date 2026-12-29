@@ -41,7 +41,7 @@ details.p{border-top:1px solid var(--line)}
 .p small{display:block;color:var(--soft);font-size:14px}
 .nm{font-size:17px;font-weight:700;overflow-wrap:anywhere}
 .chip{font-size:14px;font-weight:700;border-radius:99px;padding:3px 10px;justify-self:start;white-space:nowrap}
-.miss{background:var(--sun)}.owe{background:var(--bad);color:#fff}.back{background:var(--grape2);color:#fff}.done{background:var(--good);color:#fff}
+.miss{background:var(--sun)}.owe{background:var(--bad);color:#fff}.solo{background:var(--tint);color:var(--grape2);border:1px solid var(--grape2)}.back{background:var(--grape2);color:#fff}.done{background:var(--good);color:#fff}
 .body{padding:4px 12px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
 dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:6px 0}dd{margin:0;font-weight:700;white-space:nowrap}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -74,7 +74,7 @@ dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;border-bo
 </section>
 <section>
 <h2>قائمة الحضور</h2>
-<p class="note">أضف أسماء كل من حضر لتعرف من لم يسجّل بعد. اكتب كل اسم في سطر. تُربط الردود بالأسماء المتطابقة تلقائياً، ويمكنك ربط الاسم المختلف يدوياً.</p>
+<p class="note">أضف أسماء كل من حضر لتعرف من لم يسجّل بعد. اكتب كل اسم في سطر. تُربط الردود بالأسماء المتطابقة تلقائياً، ويمكنك ربط الاسم المختلف يدوياً. تظهر هذه الأسماء لكل من يفتح رابط التسجيل.</p>
 <label for="names">الأسماء</label><textarea id="names"></textarea>
 <div class="acts"><button class="go" id="add">إضافة الأسماء</button></div>
 </section>
@@ -96,12 +96,12 @@ const open=new Set();
 const say=t=>$('say').textContent=t;
 const norm=s=>s.normalize('NFKC').replace(/[\u064b-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase();
 const when=t=>new Date(t).toLocaleString('ar-EG-u-nu-latn',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit'});
-const ST={miss:'لم يسجّل',owe:'عليه مبلغ',back:'له مبلغ',done:'مسدّد'};
+const ST={miss:'لم يسجّل',owe:'عليه مبلغ',back:'له مبلغ',done:'مسدّد',solo:'دفع وحده'};
 function build(){
  const by=new Map(S.responses.map(r=>[r.id,r])),used=new Set(S.people.map(p=>p.response_id).filter(Boolean));
- rows=S.people.map(p=>{let r=by.get(p.response_id);if(!r){const m=S.responses.filter(z=>!used.has(z.id)&&norm(z.name)===norm(p.name));if(m.length===1){r=m[0];used.add(r.id)}}return{key:'p'+p.id,person:p,r,name:p.name}});
+ rows=S.people.map(p=>{let r=by.get(p.response_id);if(!r&&!p.solo){const m=S.responses.filter(z=>!used.has(z.id)&&norm(z.name)===norm(p.name));if(m.length===1){r=m[0];used.add(r.id)}}return{key:'p'+p.id,person:p,r,name:p.name}});
  for(const r of S.responses)if(!used.has(r.id))rows.push({key:'r'+r.id,r,name:r.name});
- for(const w of rows){if(!w.r){w.st='miss';continue}
+ for(const w of rows){if(!w.r){w.st=w.person.solo?'solo':'miss';continue}
   w.total=total(w.r.q);w.paid=+w.r.paid;w.later=+w.r.received;w.bal=r2(w.total-w.paid-w.later);
   w.st=Math.abs(w.bal)<.5?'done':w.bal>0?'owe':'back'}
  const c={};rows.forEach(w=>c[norm(w.name)]=(c[norm(w.name)]||0)+1);rows.forEach(w=>w.twin=c[norm(w.name)]>1)}
@@ -111,8 +111,9 @@ const dl=(a,b,c)=>`<div><dt>${a}</dt><dd${c?' class="bad"':''}>${b}</dd></div>`;
 const capText=t=>t>CAP?`عليه ${f(t-CAP)} فوق الـ300`:`يتبقى له ${f(CAP-t)} من الـ300`;
 const balText=w=>w.st==='done'?'مسدّد':w.bal>0?`عليه ${f(w.bal)}`:`له ${f(-w.bal)}`;
 function detail(w){
+ if(w.st==='solo')return`<div class="body"><div><p>دفع حسابه في المطعم وحده. لا شيء عليه، وله الـ300 جنيه كاملة.</p><div class="acts"><button data-do="join">إعادته إلى الحساب</button></div></div></div>`;
  if(!w.r){const free=rows.filter(z=>z.r&&!z.person);
-  return`<div class="body"><div><p class="note">لم يصل رد بهذا الاسم.</p>${free.length?`<label for="l${w.key}">إن سجّل باسم مختلف، فاختر رده</label><select id="l${w.key}">${free.map(z=>`<option value="${esc(z.r.id)}">${esc(z.name)} (${f(z.total)})</option>`).join('')}</select>`:''}<div class="acts">${free.length?'<button data-do="link">ربط بالرد</button>':''}<button data-do="unlist">${armed==='unlist'+w.key?'تأكيد الإزالة':'إزالة من القائمة'}</button></div></div></div>`}
+  return`<div class="body"><div><p class="note">لم يصل رد بهذا الاسم.</p>${free.length?`<label for="l${w.key}">إن سجّل باسم مختلف، فاختر رده</label><select id="l${w.key}">${free.map(z=>`<option value="${esc(z.r.id)}">${esc(z.name)} (${f(z.total)})</option>`).join('')}</select>`:''}<div class="acts">${free.length?'<button data-do="link">ربط بالرد</button>':''}<button data-do="solo">دفع حسابه وحده</button><button data-do="unlist">${armed==='unlist'+w.key?'تأكيد الإزالة':'إزالة من القائمة'}</button></div></div></div>`}
  const r=w.r;
  return`<div class="body"><div><dl>${r.q.map((x,i)=>units(x)?dl(`${ITEMS[i][0]} <span class="note">${qty(x)}</span>`,f(units(x)*ITEMS[i][3]*RATE)):'').join('')}</dl></div>
  <div><dl>${dl('قيمة الطلب بعد الخدمة',f(w.total))}${dl('الحساب من الـ300',capText(w.total))}${dl('دفع في المطعم',f(w.paid))}${w.later?dl(w.later>0?'سدّد لك لاحقاً':'أعدت له لاحقاً',f(Math.abs(w.later))):''}${dl('الباقي الآن',balText(w),w.st==='owe')}${dl('أول إرسال',when(r.first_at))}${r.sent_at!==r.first_at?dl('آخر تعديل',when(r.sent_at)):''}</dl>
@@ -121,17 +122,18 @@ function detail(w){
  <div class="acts">${w.later?'<button data-do="undo">إلغاء السداد المسجّل</button>':''}${w.person&&r.id===w.person.response_id?'<button data-do="unlink">فك ربط الاسم</button>':''}<button data-do="del">${armed==='del'+w.key?'تأكيد الحذف النهائي':'حذف الرد'}</button></div></div></div>`}
 function list(){
  const n=norm($('find').value),v=rows.filter(w=>(filter==='all'||w.st===filter)&&(!n||norm(w.name+' '+(w.r?.name||'')).includes(n)));
- const o={owe:0,miss:1,back:2,done:3};v.sort((a,b)=>o[a.st]-o[b.st]||Math.abs(b.bal||0)-Math.abs(a.bal||0)||a.name.localeCompare(b.name,'ar'));
+ const o={owe:0,miss:1,back:2,done:3,solo:4};v.sort((a,b)=>o[a.st]-o[b.st]||Math.abs(b.bal||0)-Math.abs(a.bal||0)||a.name.localeCompare(b.name,'ar'));
  $('filters').innerHTML=[['all','الكل',rows.length],...Object.keys(ST).map(k=>[k,ST[k],count(k)])].map(([k,t,c])=>`<button data-f="${k}" aria-pressed="${filter===k}">${t} (${c})</button>`).join('');
- $('list').innerHTML=v.map(w=>`<details class="p" data-k="${esc(w.key)}"${open.has(w.key)?' open':''}><summary><span class="nm">${esc(w.name)}${w.twin?' <small class="bad">اسم مكرر</small>':''}${S.people.length&&!w.person?' <small>غير موجود في قائمة الحضور</small>':''}</span><span class="chip ${w.st}">${ST[w.st]}</span>${w.r?`<span><small>الطلب</small>${f(w.total)}</span><span><small>دفع</small>${f(w.paid+w.later)}</span><span><small>${w.st==='back'?'له':'الباقي عليه'}</small><b${w.st==='owe'?' class="bad"':''}>${w.st==='done'?0:f(Math.abs(w.bal))}</b></span>`:'<span></span><span></span><span></span>'}</summary>${detail(w)}</details>`).join('')||`<p class="note">${rows.length?'لا توجد نتائج.':'لم يصل أي رد بعد. أضف قائمة الحضور في الأسفل لتتابع من لم يسجّل.'}</p>`}
+ $('list').innerHTML=v.map(w=>`<details class="p" data-k="${esc(w.key)}"${open.has(w.key)?' open':''}><summary><span class="nm">${esc(w.name)}${w.twin?' <small class="bad">اسم مكرر</small>':''}${S.people.length&&!w.person?' <small>غير موجود في قائمة الحضور</small>':''}</span><span class="chip ${w.st}">${ST[w.st]}</span>${w.r?`<span><small>الطلب</small>${f(w.total)}</span><span><small>دفع</small>${f(w.paid+w.later)}</span><span><small>${w.st==='back'?'له':'الباقي عليه'}</small><b${w.st==='owe'?' class="bad"':''}>${w.st==='done'?0:f(Math.abs(w.bal))}</b></span>`:w.st==='solo'?'<span><small>الباقي عليه</small>0</span><span><small>له من الـ300</small>300</span><span></span>':'<span></span><span></span><span></span>'}</summary>${detail(w)}</details>`).join('')||`<p class="note">${rows.length?'لا توجد نتائج.':'لم يصل أي رد بعد. أضف قائمة الحضور في الأسفل لتتابع من لم يسجّل.'}</p>`}
 function event(e){const n=`<b>${esc(e.name)}</b>`,d=e.data||{};
  if(e.kind==='new')return`${n} أرسل طلبه: ${f(total(d.q))}، ودفع في المطعم ${f(+d.paid)}`;
  if(e.kind==='edit'){const a=total(d.was_q),b=total(d.q),t=[];if(a!==b)t.push(`الطلب من ${f(a)} إلى ${f(b)}`);if(+d.was_paid!==+d.paid)t.push(`المدفوع من ${f(+d.was_paid)} إلى ${f(+d.paid)}`);return`${n} عدّل رده${t.length?': '+t.join('، '):''}`}
  if(e.kind==='receive'){const a=+d.amount;return a>0?`سجّلتَ أن ${n} سدّد لك ما مجموعه ${f(a)}`:a<0?`سجّلتَ أنك أعدت إلى ${n} ما مجموعه ${f(-a)}`:`ألغيتَ السداد المسجّل لـ ${n}`}
+ if(e.kind==='solo')return d.on?`سجّلتَ أن ${n} دفع حسابه وحده`:`أعدتَ ${n} إلى الحساب`;
  return`حذفتَ رد ${n}`}
 function draw(){build();
  const got=sum('','paid')+sum('','later'),gap=r2(BILL-got),reg=sum('','total');
- $('stats').innerHTML=[[S.responses.length+(S.people.length?` من ${rows.length}`:''),'سجّلوا طلباتهم'],[S.people.length?count('miss'):'أضف القائمة','لم يسجّلوا بعد'],[f(got),'مجموع ما دفعوه'],[f(sum('owe','bal')),`باقٍ لك عند ${count('owe')}`],[f(-sum('back','bal')),`عليك إعادته إلى ${count('back')}`],[f(Math.abs(BILL-reg)),reg>BILL+.05?'طلبات زائدة على الفاتورة':'طلبات لم يسجّلها أحد']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+ $('stats').innerHTML=[[S.responses.length+(S.people.length?` من ${rows.length-count('solo')}`:''),'سجّلوا طلباتهم'],[S.people.length?count('miss'):'أضف القائمة','لم يسجّلوا بعد'],[f(got),'مجموع ما دفعوه'],[f(sum('owe','bal')),`باقٍ لك عند ${count('owe')}`],[f(-sum('back','bal')),`عليك إعادته إلى ${count('back')}`],[f(Math.abs(BILL-reg)),reg>BILL+.05?'طلبات زائدة على الفاتورة':'طلبات لم يسجّلها أحد']].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
  $('fill').style.width=Math.max(0,Math.min(100,got/BILL*100))+'%';
  $('cover').textContent=`دُفع ${f(got)} من فاتورة قيمتها ${f(BILL)}. `+(gap>.5?`الناقص ${f(gap)} جنيه.`:gap<-.5?`الزائد ${f(-gap)} جنيه.`:'الفاتورة مغطاة بالكامل.');
  list();
@@ -152,16 +154,17 @@ $('list').addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)open[e.
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.closest('details').dataset.k,w=rows.find(z=>z.key===k),a=b.dataset.do;
  if(a==='pay'){const v=num($('a'+k).value);if(!v){b.textContent='اكتب مبلغاً صحيحاً';return}run('receive',{id:w.r.id,amount:r2(w.later+(w.bal>0?v:-v))},'تم التسجيل.')}
  else if(a==='undo')run('receive',{id:w.r.id,amount:0},'تم إلغاء السداد المسجّل.');
+ else if(a==='solo'||a==='join')run('solo',{id:w.person.id,on:a==='solo'},'تم الحفظ.');
  else if(a==='link')run('link',{id:w.person.id,response:$('l'+k).value},'تم الربط.');
  else if(a==='unlink')run('link',{id:w.person.id,response:null},'تم فك الربط.');
  else if(armed!==a+k){armed=a+k;b.textContent=a==='del'?'تأكيد الحذف النهائي':'تأكيد الإزالة';setTimeout(()=>{if(armed===a+k){armed='';if(b.isConnected)b.textContent=a==='del'?'حذف الرد':'إزالة من القائمة'}},5000)}
  else{armed='';a==='del'?run('delete_response',{id:w.r.id},'تم حذف الرد.'):run('remove_person',{id:w.person.id},'تمت الإزالة من القائمة.')}};
 $('add').onclick=async()=>{const l=$('names').value.split(/[\n,،]+/).map(s=>s.trim()).filter(Boolean);if(!l.length){$('names').focus();return}if(await run('add_people',{names:l},'تمت إضافة الأسماء.')){$('names').value='';scrollTo({top:0})}};
-$('cpsum').onclick=()=>copy(['حساب الأواي داي',...rows.map(w=>w.r?`• ${w.name}: الطلب ${f(w.total)}، دفع ${f(w.paid+w.later)}، ${balText(w)}`:`• ${w.name}: لم يسجّل بعد`)].join('\n'));
+$('cpsum').onclick=()=>copy(['حساب الأواي داي',...rows.map(w=>w.r?`• ${w.name}: الطلب ${f(w.total)}، دفع ${f(w.paid+w.later)}، ${balText(w)}`:w.st==='solo'?`• ${w.name}: دفع حسابه وحده، وله الـ300 كاملة`:`• ${w.name}: لم يسجّل بعد`)].join('\n'));
 $('cprem').onclick=()=>copy('تذكير بتسجيل طلباتكم في المطعم:\n'+rows.filter(w=>w.st==='miss').map(w=>'• '+w.name).join('\n')+'\n\n'+new URL('./',location.href).href.split('#')[0]);
 $('cpideas').onclick=()=>copy('اقتراحات لتحسين المرة القادمة\n'+rows.filter(w=>w.r?.idea).map(w=>'• '+w.r.idea.replace(/\s+/g,' ')).join('\n'));
 $('csv').onclick=()=>{const c=v=>{let t=String(v??'');if(typeof v==='string'&&/^[=+\-@\t\r]/.test(t))t="'"+t;return'"'+t.replace(/"/g,'""')+'"'};
- const t=[['الاسم','الحالة','الطلبات','قيمة الطلب','دفع في المطعم','سداد لاحق','الباقي عليه','له','فوق الـ300','متبقٍ من الـ300','ملاحظات','اقتراحات'],...rows.map(w=>w.r?[w.name,ST[w.st],w.r.q.map((x,i)=>units(x)?`${ITEMS[i][0]} (${qty(x)})`:'').filter(Boolean).join('، '),w.total,w.paid,w.later,Math.max(0,w.bal),Math.max(0,-w.bal),Math.max(0,r2(w.total-CAP)),Math.max(0,r2(CAP-w.total)),w.r.note,w.r.idea]:[w.name,ST.miss])].map(l=>l.map(c).join(',')).join('\r\n');
+ const t=[['الاسم','الحالة','الطلبات','قيمة الطلب','دفع في المطعم','سداد لاحق','الباقي عليه','له','فوق الـ300','متبقٍ من الـ300','ملاحظات','اقتراحات'],...rows.map(w=>w.r?[w.name,ST[w.st],w.r.q.map((x,i)=>units(x)?`${ITEMS[i][0]} (${qty(x)})`:'').filter(Boolean).join('، '),w.total,w.paid,w.later,Math.max(0,w.bal),Math.max(0,-w.bal),Math.max(0,r2(w.total-CAP)),Math.max(0,r2(CAP-w.total)),w.r.note,w.r.idea]:[w.name,ST[w.st]])].map(l=>l.map(c).join(',')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='awayday.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KEY&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))run('load')});
 KEY?run('load'):say('افتح اللوحة من رابطك الخاص كاملاً.');
