@@ -116,11 +116,12 @@ dl{margin:0}
 // Item order is part of the message code format: never reorder.
 const ITEMS=[['ماء','Water',14,23],['قهوة سودانية دوبل','Sudanese coffee double',6,86],['شيشة فاخر ميكس','Hookah Elfakher mix',2,180],['كابتشينو','Cappuccino',2,120],['ماكياتو','Macchiato',1,87],['باستا فيتوتشيني ألفريدو','Fettuccine Alfredo pasta',3,239],['باستا نجرسكو دجاج','Negresco chicken pasta',2,259],['شيه','',4,247],['بيتزا تشيكن رانش','Chicken ranch pizza',3,315],['كبدة','',2,175],['سلطة دكوة','',1,65],['عصير ليمون ونعناع','Fresh lemon mint juice',1,110],['مشروب غازي','Soft drink',9,47],['موهيتو فراولة','Strawberry mojito',1,170],['قهوة تركية','Turkish coffee',1,59],['كراميل ماكياتو','Caramel macchiato',1,141]];
 const RATE=1.12,CAP=300,BILL=6732.32,KEY='uva-split-g1';
-const API='https://script.google.com/macros/s/AKfycbzWKaRCb3PLq9SuSEPD3FXXQDAuAoHhp9CC9mIkuHaaIOe6iVm4ZoZHgMW6sOKz7qZiyg/exec';
+const API='https://ifsmgoncbyxecogfpuma.supabase.co/rest/v1/rpc/';
+// Publishable key: safe in the page, it can only call the two functions in the database.
+const PUB='sb_publishable_LZxLtRB3dzNZXvfH5ywTkQ_cecsZBeL';
 const ORG=(location.hash.match(/^#([a-f0-9]{32})$/)||[])[1]||'';
-// text/plain avoids a preflight; omitting credentials avoids Google's multi-account error.
-async function api(body){const c=new AbortController(),t=setTimeout(()=>c.abort(),40000);
- try{const res=await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:c.signal}),j=await res.json();if(!j.ok)throw new Error(j.error);return j.data}finally{clearTimeout(t)}}
+async function api(fn,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
+ try{const res=await fetch(API+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:PUB},body:JSON.stringify(body),signal:c.signal});if(!res.ok)throw new Error(res.status);return await res.json()}finally{clearTimeout(t)}}
 const $=i=>document.getElementById(i);
 const r2=n=>Math.round((n+1e-9)*100)/100;
 const f=n=>r2(n).toLocaleString('en-US',{maximumFractionDigits:2});
@@ -181,11 +182,11 @@ $('wyes').onclick=()=>{me.q[0].n++;draw()};$('wno').onclick=()=>{me.nowater=true
 for(const k of['name','paid','note','idea'])$(k).oninput=e=>{me[k]=e.target.value;draw()};
 $('send').onclick=()=>{if(busy||!ready())return;busy=true;$('send').disabled=true;$('send').textContent='جارٍ الإرسال';$('say').textContent='';
  const done=(ok)=>{busy=false;$('send').disabled=false;if(ok)me.sent=true;draw();$('say').textContent=ok?'تم الإرسال، شكراً لك.':'لم يتم الإرسال. تحقق من الاتصال ثم حاول مرة أخرى.'};
- api({action:'submit',order:{id:me.id,name:me.name,paid:num(me.paid),note:me.note,idea:me.idea,q:me.q}}).then(()=>done(true),()=>done(false))};
+ api('submit_order',{p_order:{id:me.id,name:me.name,paid:num(me.paid),note:me.note,idea:me.idea,q:me.q}}).then(()=>done(true),()=>done(false))};
 $('copy').onclick=()=>{if(ready())copy(message(me),$('say'))};
 let armed=0;$('clear').onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();$('say').textContent='اضغط مرة أخرى لمسح طلباتك.';return}armed=0;me={...blank(),id:newId(),sent:false};fill();$('say').textContent='تم مسح الطلبات.'};
 function refresh(){$('refresh').disabled=true;$('bsay').textContent='جارٍ تحميل الردود';
- api({action:'list',key:ORG}).then(l=>{people=l;$('refresh').disabled=false;$('bsay').textContent='عدد الردود: '+l.length;drawBoard()}).catch(()=>{$('refresh').disabled=false;$('bsay').textContent='تعذّر تحميل الردود. حاول مرة أخرى.'})}
+ api('list_orders',{p_key:ORG}).then(l=>{people=l;$('refresh').disabled=false;$('bsay').textContent='عدد الردود: '+l.length;drawBoard()}).catch(()=>{$('refresh').disabled=false;$('bsay').textContent='تعذّر تحميل الردود. حاول مرة أخرى.'})}
 $('refresh').onclick=refresh;
 $('copyall').onclick=()=>copy(['حساب الأواي داي',...people.map(o=>{const s=total(o.q),p=num(o.paid);return`• ${o.name}: طلبه ${f(s)}، ${verdictFor(s)}${p===null?'':'، '+diff(s,p)}`})].join('\n'),$('bsay'));
 $('copynotes').onclick=()=>copy(['اقتراحات لتحسين المرة القادمة',...people.filter(o=>o.idea).map(o=>'• '+flat(o.idea))].join('\n'),$('nsay'));
