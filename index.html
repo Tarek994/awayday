@@ -123,9 +123,10 @@ select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px
 const KEY='uva-split-g1';
 const blank=()=>({person:'',name:'',paid:'',note:'',idea:'',nowater:false,skip:'',q:ITEMS.map(()=>({n:0,k:0,m:2}))});
 const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
-let me={...blank(),id:newId(),sent:false},busy=false;
-const load=d=>{if(d&&d.me&&Array.isArray(d.me.q)&&d.me.q.length===ITEMS.length)me={...blank(),...d.me};if(me.name&&!me.person)me.person='other';if(!me.id)me.id=newId();if(me.skip)me.skip='pending'};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({me}))}catch(e){}};
+// Replies already sent from this device, by person, so each can still be edited.
+let me={...blank(),id:newId(),sent:false},past={},busy=false;
+const load=d=>{if(d&&d.me&&Array.isArray(d.me.q)&&d.me.q.length===ITEMS.length)me={...blank(),...d.me};if(me.name&&!me.person)me.person='other';if(!me.id)me.id=newId();if(me.skip)me.skip='pending';if(d&&d.past&&typeof d.past==='object')past=d.past};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({me,past}))}catch(e){}};
 
 function verdict(s){return s>CAP?`طلبك يزيد على الـ300 بمقدار ${f(s-CAP)} جنيه`:s===CAP?'طلبك 300 جنيه بالضبط، وهو مغطّى بالكامل':`الـ300 تغطي طلبك ويتبقى لك منها ${f(CAP-s)} جنيه`}
 const NOBILL='لا يوجد عليك حساب في هذه الفاتورة.';
@@ -159,9 +160,9 @@ $('items').innerHTML=ITEMS.map(([a,e,,p],i)=>`<div class="item" id="it${i}"><div
 let roster=null;
 async function loadRoster(){try{roster=await api('roster',{})}catch(e){roster=roster||null}showRoster()}
 function showRoster(){
- const mine=p=>me.sent&&String(p.id)===me.person,l=roster||[];
+ const mine=p=>me.sent&&String(p.id)===me.person||!!past[p.id],l=roster||[];
  if(roster&&me.person&&me.person!=='other'&&!l.some(p=>String(p.id)===me.person&&(!p.done||mine(p)))){me.person='';me.name=''}
- $('who').innerHTML=`<option value="">${roster?'اختر اسمك':'تعذّر تحميل الأسماء'}</option>`+l.map(p=>`<option value="${p.id}"${p.done&&!mine(p)?' disabled':''}>${esc(p.name)}${p.done?' (تم التسجيل)':''}</option>`).join('')+(me.sent&&me.person&&me.person!=='other'?'':'<option value="other">اسمي غير موجود</option>');
+ $('who').innerHTML=`<option value="">${roster?'اختر اسمك':'تعذّر تحميل الأسماء'}</option>`+l.map(p=>`<option value="${p.id}"${p.done&&!mine(p)?' disabled':''}>${esc(p.name)}${p.done?' (تم التسجيل)':''}</option>`).join('')+'<option value="other">اسمي غير موجود</option>';
  $('who').value=me.person;draw()}
 function draw(){
  $('other').hidden=me.person!=='other';
@@ -192,10 +193,13 @@ $('noitems').onclick=()=>{if(me.skip){me.skip='';if(kept)me.q=kept;kept=null}els
 $('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;me.skip='';
  if(b.dataset.share){const x=me.q[b.dataset.share];x.k=x.k?0:1}else{const x=me.q[b.dataset.i];x[b.dataset.k]+=+b.dataset.d}draw()};
 $('wyes').onclick=()=>{me.skip='';me.q[0].n++;draw()};$('wno').onclick=()=>{me.nowater=true;me.q[0]={n:0,k:0,m:2};draw()};
-$('who').onchange=e=>{me.person=e.target.value;const p=(roster||[]).find(p=>String(p.id)===me.person);me.name=p?p.name:'';$('name').value='';draw()};
+// Another name is another person: start an empty bill, or reopen the one that person already sent.
+$('who').onchange=e=>{const v=e.target.value,p=(roster||[]).find(p=>String(p.id)===v);
+ if(me.person){if(me.sent)past[me.person]=me;me={...blank(),id:newId(),sent:false,...past[v]};delete past[v];kept=null;$('say').textContent=''}
+ me.person=v;if(p)me.name=p.name;else if(!me.sent)me.name='';fill()};
 for(const k of['name','paid','note','idea'])$(k).oninput=e=>{me[k]=e.target.value;draw()};
-$('send').onclick=()=>{if(busy||!ready())return;busy=true;$('send').disabled=true;$('send').textContent='جارٍ الإرسال';$('say').textContent='';
- const was=me.person,done=async ok=>{if(ok)me.sent=true;await loadRoster();busy=false;$('send').disabled=false;draw();$('say').textContent=ok?'تم الإرسال، شكراً لك.':was&&!me.person?'هذا الاسم سُجّل من جهاز آخر. اختر اسمك مرة أخرى، أو تواصل مع المنظّم.':'لم يتم الإرسال. تحقق من الاتصال ثم حاول مرة أخرى.'};
+$('send').onclick=()=>{if(busy||!ready())return;busy=true;$('send').disabled=$('who').disabled=true;$('send').textContent='جارٍ الإرسال';$('say').textContent='';
+ const was=me.person,done=async ok=>{if(ok)me.sent=true;await loadRoster();busy=false;$('send').disabled=$('who').disabled=false;draw();$('say').textContent=ok?'تم الإرسال، شكراً لك.':was&&!me.person?'هذا الاسم سُجّل من جهاز آخر. اختر اسمك مرة أخرى، أو تواصل مع المنظّم.':'لم يتم الإرسال. تحقق من الاتصال ثم حاول مرة أخرى.'};
  api('submit_order',{p_order:{id:me.id,person:me.person==='other'?null:+me.person,name:me.name,skip:me.skip,paid:me.skip?0:num(me.paid),note:me.note,idea:me.idea,q:me.q}}).then(()=>done(true),()=>done(false))};
 $('save').onclick=async()=>{if(!ready())return;try{const c=await receipt(me),b=await new Promise(r=>c.toBlob(r,'image/png')),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='awayday-receipt.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);$('say').textContent='تم تنزيل الفاتورة صورةً على جهازك.'}catch(e){$('say').textContent='تعذّر تنزيل الفاتورة على هذا الجهاز.'}};
 let armed=0;$('clear').onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();$('say').textContent='اضغط مرة أخرى لمسح طلباتك.';return}armed=0;me=me.sent?{...blank(),id:me.id,sent:true,person:me.person,name:me.name}:{...blank(),id:newId(),sent:false};fill();showRoster();$('say').textContent='تم مسح الطلبات.'};
