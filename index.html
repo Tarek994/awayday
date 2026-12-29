@@ -14,7 +14,6 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--grape);color:var(--ink);font:16px/1.55 'IBM Plex Sans Arabic',Tahoma,sans-serif;overflow-x:clip}
 main{max-width:640px;margin:auto;padding:28px 16px 190px}
-#board{padding-bottom:48px}
 h1,h2{font-family:'El Messiri','IBM Plex Sans Arabic',serif;line-height:1.2;margin:0}
 h1{font-size:36px;color:#fff}
 h2{font-size:23px}
@@ -98,41 +97,16 @@ dl{margin:0}
 <p class="note">لن يصل حسابك إلى المنظّم إلا بعد الضغط على «إرسال». يمكنك التعديل والإرسال مرة أخرى من الجهاز نفسه.</p>
 </section>
 </main>
-<main id="board" hidden>
-<header><h1>صفحة المنظّم</h1><p>تظهر هنا ردود الجميع وحساب كل شخص والأصناف التي لم يسجّلها أحد.</p></header>
-<section class="paper">
-<div class="acts"><button class="go" id="refresh">تحديث الردود</button></div>
-<p id="bsay" role="status"></p>
-<dl class="rows" id="totals"></dl>
-</section>
-<section class="paper"><h2>الأشخاص</h2><div id="people"></div>
-<div class="acts"><button id="copyall">نسخ ملخص الجميع</button></div></section>
-<section class="paper"><h2>الملاحظات والاقتراحات</h2><div id="notes"></div><div class="acts"><button id="copynotes">نسخ الاقتراحات دون أسماء</button></div><p id="nsay" role="status"></p></section>
-<section class="paper"><h2>أصناف ناقصة أو زائدة</h2><p class="note">مقارنة بين ما سجّله الأشخاص وكميات الفاتورة.</p><dl class="rows" id="gaps"></dl></section>
-</main>
 <div id="bar"><div><div class="top"><span>حسابك بعد الخدمة</span><b id="sum"></b></div><div class="gauge" aria-hidden="true"><i id="g1"></i><u id="g2"></u></div><span id="gtext"></span></div></div>
+<script src="bill.js?v=2"></script>
 <script>
 {
-// Item order is part of the message code format: never reorder.
-const ITEMS=[['ماء','Water',14,23],['قهوة سودانية دوبل','Sudanese coffee double',6,86],['شيشة فاخر ميكس','Hookah Elfakher mix',2,180],['كابتشينو','Cappuccino',2,120],['ماكياتو','Macchiato',1,87],['باستا فيتوتشيني ألفريدو','Fettuccine Alfredo pasta',3,239],['باستا نجرسكو دجاج','Negresco chicken pasta',2,259],['شيه','',4,247],['بيتزا تشيكن رانش','Chicken ranch pizza',3,315],['كبدة','',2,175],['سلطة دكوة','',1,65],['عصير ليمون ونعناع','Fresh lemon mint juice',1,110],['مشروب غازي','Soft drink',9,47],['موهيتو فراولة','Strawberry mojito',1,170],['قهوة تركية','Turkish coffee',1,59],['كراميل ماكياتو','Caramel macchiato',1,141]];
-const RATE=1.12,CAP=300,BILL=6732.32,KEY='uva-split-g1';
-const API='https://ifsmgoncbyxecogfpuma.supabase.co/rest/v1/rpc/';
-// Publishable key: safe in the page, it can only call the two functions in the database.
-const PUB='sb_publishable_LZxLtRB3dzNZXvfH5ywTkQ_cecsZBeL';
-const ORG=(location.hash.match(/^#([a-f0-9]{32})$/)||[])[1]||'';
-async function api(fn,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);
- try{const res=await fetch(API+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:PUB},body:JSON.stringify(body),signal:c.signal});if(!res.ok)throw new Error(res.status);return await res.json()}finally{clearTimeout(t)}}
-const $=i=>document.getElementById(i);
-const r2=n=>Math.round((n+1e-9)*100)/100;
-const f=n=>r2(n).toLocaleString('en-US',{maximumFractionDigits:2});
-const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const num=s=>{const t=String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/[^\d.]/g,'');return t===''||isNaN(+t)?null:+t};
+const KEY='uva-split-g1';
+// Old organizer links keep working.
+if(/^#[a-f0-9]{32}$/.test(location.hash))location.replace('dashboard.html'+location.hash);
 const blank=()=>({name:'',paid:'',note:'',idea:'',nowater:false,q:ITEMS.map(()=>({n:0,k:0,m:2}))});
 const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
-let me={...blank(),id:newId(),sent:false},people=[],busy=false;
-const units=x=>x.n+(x.k?x.k/x.m:0);
-const total=q=>r2(q.reduce((a,x,i)=>a+units(x)*ITEMS[i][3],0)*RATE);
-const qty=x=>[x.n?String(x.n):'',x.k?`${x.k===1?'واحد':x.k} على ${x.m===2?'شخصين':x.m>10?x.m+' شخصاً':x.m+' أشخاص'}`:''].filter(Boolean).join(' + ');
+let me={...blank(),id:newId(),sent:false},busy=false;
 const load=d=>{if(d&&d.me&&Array.isArray(d.me.q)&&d.me.q.length===ITEMS.length)me={...blank(),...d.me};if(!me.id)me.id=newId()};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({me}))}catch(e){}};
 
@@ -162,15 +136,6 @@ function draw(){
  $('verdict').textContent=s?verdict(s):'';$('settle').textContent=s?settle(s,p):'';
  if(!busy)$('send').textContent=me.sent?'إرسال التعديل':'إرسال';
  save()}
-function drawBoard(){
- const sum=people.reduce((a,o)=>a+total(o.q),0),paid=people.reduce((a,o)=>a+(num(o.paid)||0),0),row=(a,b,c)=>`<div><dt>${a}</dt><dd${c?' class="bad"':''}>${b}</dd></div>`;
- $('totals').innerHTML=row('إجمالي الفاتورة',f(BILL))+row('مجموع ما سجّله الأشخاص',f(sum))+row(sum>BILL+.05?'مسجّل زيادةً على الفاتورة':'لم يسجّله أحد بعد',f(Math.abs(BILL-sum)),Math.abs(BILL-sum)>.05)+row('مجموع المدفوع في المطعم',f(paid))+row('الفرق عن الفاتورة',f(BILL-paid),BILL-paid>.05);
- $('people').innerHTML=people.map(o=>{const s=total(o.q),p=num(o.paid),twin=people.filter(z=>z.name===o.name).length>1;return`<div class="person"><div class="top"><b>${esc(o.name)}${twin?' <span class="bad">(اسم مكرر)</span>':''}</b><b>${f(s)}</b></div><div>${verdictFor(s)}</div><div class="note">${p===null?'لم يُذكر المبلغ المدفوع':`دفع ${f(p)}، ${diff(s,p)}`}</div><div class="note">أخذ: ${o.q.map((x,j)=>units(x)?`${ITEMS[j][0]} (${qty(x)})`:'').filter(Boolean).join('، ')}</div></div>`}).join('')||'<p class="note">لم يصل أي رد بعد.</p>';
- $('notes').innerHTML=people.filter(o=>o.note||o.idea).map(o=>`<div class="person"><b>${esc(o.name)}</b>${o.note?`<p class="said">ملاحظة: ${esc(o.note)}</p>`:''}${o.idea?`<p class="said">اقتراح: ${esc(o.idea)}</p>`:''}</div>`).join('')||'<p class="note">لا توجد ملاحظات بعد.</p>';
- $('copynotes').disabled=!people.some(o=>o.idea);
- $('gaps').innerHTML=ITEMS.map((t,i)=>{const d=t[2]-people.reduce((a,o)=>a+units(o.q[i]),0);return Math.abs(d)<.01?'':row(t[0],`${d>0?'ناقص':'زائد'} ${f(Math.abs(d))} من ${t[2]}`,d<0)}).join('')||row('كل الأصناف مطابقة','صحيح')}
-const verdictFor=s=>s>CAP?`عليه ${f(s-CAP)} فوق الـ300`:`يتبقى له ${f(CAP-s)} من الـ300`;
-const diff=(s,p)=>{const d=r2(s-p);return d>0?`يتبقى عليه للمنظّم ${f(d)}`:d<0?`له عند المنظّم ${f(-d)}`:'مطابق لطلبه'};
 async function copy(t,el){try{await navigator.clipboard.writeText(t);el.textContent='تم النسخ.'}catch(e){el.textContent='تعذّر النسخ على هذا الجهاز.'}}
 function ready(){let bad='';if(!me.name.trim())bad='name';else if(!total(me.q))bad='items';else if(!units(me.q[0])&&!me.nowater)bad='water';else if(num(me.paid)===null)bad='paid';
  if(!bad)return true;
@@ -185,14 +150,9 @@ $('send').onclick=()=>{if(busy||!ready())return;busy=true;$('send').disabled=tru
  api('submit_order',{p_order:{id:me.id,name:me.name,paid:num(me.paid),note:me.note,idea:me.idea,q:me.q}}).then(()=>done(true),()=>done(false))};
 $('copy').onclick=()=>{if(ready())copy(message(me),$('say'))};
 let armed=0;$('clear').onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();$('say').textContent='اضغط مرة أخرى لمسح طلباتك.';return}armed=0;me={...blank(),id:newId(),sent:false};fill();$('say').textContent='تم مسح الطلبات.'};
-function refresh(){$('refresh').disabled=true;$('bsay').textContent='جارٍ تحميل الردود';
- api('list_orders',{p_key:ORG}).then(l=>{people=l;$('refresh').disabled=false;$('bsay').textContent='عدد الردود: '+l.length;drawBoard()}).catch(()=>{$('refresh').disabled=false;$('bsay').textContent='تعذّر تحميل الردود. حاول مرة أخرى.'})}
-$('refresh').onclick=refresh;
-$('copyall').onclick=()=>copy(['حساب الأواي داي',...people.map(o=>{const s=total(o.q),p=num(o.paid);return`• ${o.name}: طلبه ${f(s)}، ${verdictFor(s)}${p===null?'':'، '+diff(s,p)}`})].join('\n'),$('bsay'));
-$('copynotes').onclick=()=>copy(['اقتراحات لتحسين المرة القادمة',...people.filter(o=>o.idea).map(o=>'• '+flat(o.idea))].join('\n'),$('nsay'));
 function fill(){$('name').value=me.name;$('paid').value=me.paid;$('note').value=me.note;$('idea').value=me.idea;draw()}
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
-if(ORG){$('calc').hidden=$('bar').hidden=true;$('board').hidden=false;refresh()}else fill();
+fill();
 }
 </script>
 </body>
