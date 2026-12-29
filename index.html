@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>حساب الأواي داي</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="حساب الأواي داي">
+<meta property="og:description" content="حدّد ما طلبته واعرف حسابك.">
+<style>
+:root{color-scheme:light;--grape:#3b1033;--grape2:#5a1d4e;--paper:#fff;--ink:#23101f;--soft:#6d5a69;--line:#d9ced6;--sun:#ffd43b;--bad:#b3122e;--tint:#f7f0f5}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--grape);color:var(--ink);font:16px/1.55 'IBM Plex Sans Arabic',Tahoma,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:auto;padding:28px 16px 190px}
+#board{padding-bottom:48px}
+h1,h2{font-family:'El Messiri','IBM Plex Sans Arabic',serif;line-height:1.2;margin:0}
+h1{font-size:36px;color:#fff}
+h2{font-size:23px}
+header p{color:#f0dfeb;margin:6px 0 20px}
+.paper{background:var(--paper);padding:22px 18px 30px;margin-bottom:22px;
+ --z:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;
+ -webkit-mask:var(--z);mask:var(--z)}
+label{font-weight:500;display:block}
+input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid #9d8797;border-radius:8px;padding:10px 12px;min-height:46px;margin-top:4px}
+textarea{min-height:130px}
+textarea.short{min-height:84px}.gap{margin-top:16px}
+.said{margin:4px 0;overflow-wrap:anywhere}
+button,.btn{font:inherit;font-weight:500;color:var(--ink);background:#fff;border:1.5px solid #9d8797;border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.go{background:var(--sun);border-color:var(--sun);font-weight:700}
+:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+.item{border-top:1px dashed var(--line);padding:14px 0}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.nm b{display:block;font-size:17px;line-height:1.3}
+.nm small,.en{font-size:14px;color:var(--soft)}
+.en{display:block;text-align:right}
+.step{display:flex;align-items:center;flex:none}
+.step button{width:44px;padding:0;font-size:22px;line-height:1}
+.step output{width:34px;text-align:center;font-weight:700;font-size:18px}
+.sub{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px}
+.sub button{font-size:14px;padding:4px 12px}
+.sub button[aria-expanded=true]{background:var(--grape);color:#fff;border-color:var(--grape)}
+.mine{font-weight:700}
+.share{background:var(--tint);border-radius:8px;padding:10px 12px;margin-top:10px}
+.share .top+.top{margin-top:8px}
+.on{background:linear-gradient(var(--tint),var(--tint)) no-repeat 0/100% 100%;margin-inline:-18px;padding-inline:18px}
+.on .share{background:#fff}
+.water{background:var(--sun);border-radius:10px;padding:14px;margin:14px 0 4px}
+.water b{display:block}
+.water div{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.water button[aria-pressed=true]{background:var(--grape);color:#fff;border-color:var(--grape)}
+.rows{margin:10px 0}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.rows dd{margin:0;font-weight:700;white-space:nowrap}
+dl{margin:0}
+.verdict{font-size:19px;font-weight:700;margin:14px 0 4px}
+.note{color:var(--soft);font-size:15px;margin:4px 0}
+.bad{color:var(--bad)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.acts>*{flex:1 1 150px}
+#say,#bsay{min-height:24px;font-weight:500;margin:10px 0 0}
+#bar{position:fixed;inset:auto 0 0;background:var(--grape2);color:#fff;border-top:2px solid var(--sun);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+#bar>div{max-width:608px;margin:auto}
+#bar .top b{font-size:24px}
+.gauge{height:16px;background:#2a0a24;border-radius:8px;position:relative;margin:8px 0 6px;overflow:hidden}
+.gauge i{position:absolute;inset-block:0;right:0;background:var(--sun);transition:width .25s}
+.gauge u{position:absolute;inset-block:0;background:#ff6b7d;transition:width .25s,right .25s}
+@media(prefers-reduced-motion:reduce){.gauge *{transition:none}}
+.foot{color:#f0dfeb;text-align:center}
+.foot a{color:var(--sun);display:inline-block;padding:10px}
+.person{border-top:1px dashed var(--line);padding:14px 0}
+.person .acts{margin-top:8px}.person .acts>*{flex:0 0 auto;font-size:14px}
+</style>
+</head>
+<body>
+<main id="calc">
+<header><h1>حساب الأواي داي</h1><p>حدّد ما أكلته وشربته، واعرف حسابك من مبلغ الـ300 جنيه المخصص لك.</p></header>
+<section class="paper">
+<label for="name">اسمك</label><input id="name" autocomplete="name" maxlength="40">
+<div class="water" id="water"><b>لا تنسَ الماء!</b><span id="wtext">هل شربت ماءً؟ سعر الزجاجة 25.76 جنيه بعد الخدمة.</span>
+<div><button id="wyes">نعم، أضف زجاجة</button><button id="wno" aria-pressed="false">لم أشرب ماءً</button></div></div>
+<h2 style="margin:20px 0 4px">ماذا طلبت؟</h2>
+<p class="note">إذا تشاركت صنفاً مع غيرك، فاضغط «صنف مشترك». السعر النهائي يشمل 12% خدمة.</p>
+<div id="items"></div>
+</section>
+<section class="paper" id="result">
+<h2>فاتورتك</h2>
+<dl class="rows" id="lines"></dl>
+<label for="paid">كم دفعت في المطعم؟ (جنيه)</label><input id="paid" inputmode="decimal" autocomplete="off">
+<p class="verdict" id="verdict"></p><p id="settle" class="note"></p>
+<label for="note" class="gap">ملاحظاتك (اختياري)</label><textarea id="note" class="short" maxlength="400"></textarea>
+<label for="idea" class="gap">كيف يمكننا تحسين اليوم الترفيهي في المرة القادمة؟ (اختياري)</label><textarea id="idea" class="short" maxlength="400"></textarea>
+<p class="note">تصل ملاحظاتك واقتراحاتك إلى المنظّم مع اسمك.</p>
+<div class="acts"><button class="go" id="send">إرسال</button><button id="copy">نسخ الفاتورة</button><button id="clear">بدء من جديد</button></div>
+<p id="say" role="status"></p>
+<p class="note">لن يصل حسابك إلى المنظّم إلا بعد الضغط على «إرسال». يمكنك التعديل والإرسال مرة أخرى من الجهاز نفسه.</p>
+</section>
+</main>
+<main id="board" hidden>
+<header><h1>صفحة المنظّم</h1><p>تظهر هنا ردود الجميع وحساب كل شخص والأصناف التي لم يسجّلها أحد.</p></header>
+<section class="paper">
+<div class="acts"><button class="go" id="refresh">تحديث الردود</button></div>
+<p id="bsay" role="status"></p>
+<dl class="rows" id="totals"></dl>
+</section>
+<section class="paper"><h2>الأشخاص</h2><div id="people"></div>
+<div class="acts"><button id="copyall">نسخ ملخص الجميع</button></div></section>
+<section class="paper"><h2>الملاحظات والاقتراحات</h2><div id="notes"></div><div class="acts"><button id="copynotes">نسخ الاقتراحات دون أسماء</button></div><p id="nsay" role="status"></p></section>
+<section class="paper"><h2>أصناف ناقصة أو زائدة</h2><p class="note">مقارنة بين ما سجّله الأشخاص وكميات الفاتورة.</p><dl class="rows" id="gaps"></dl></section>
+</main>
+<div id="bar"><div><div class="top"><span>حسابك بعد الخدمة</span><b id="sum"></b></div><div class="gauge" aria-hidden="true"><i id="g1"></i><u id="g2"></u></div><span id="gtext"></span></div></div>
+<script>
+{
+// Item order is part of the message code format: never reorder.
+const ITEMS=[['ماء','Water',14,23],['قهوة سودانية دوبل','Sudanese coffee double',6,86],['شيشة فاخر ميكس','Hookah Elfakher mix',2,180],['كابتشينو','Cappuccino',2,120],['ماكياتو','Macchiato',1,87],['باستا فيتوتشيني ألفريدو','Fettuccine Alfredo pasta',3,239],['باستا نجرسكو دجاج','Negresco chicken pasta',2,259],['شيه','',4,247],['بيتزا تشيكن رانش','Chicken ranch pizza',3,315],['كبدة','',2,175],['سلطة دكوة','',1,65],['عصير ليمون ونعناع','Fresh lemon mint juice',1,110],['مشروب غازي','Soft drink',9,47],['موهيتو فراولة','Strawberry mojito',1,170],['قهوة تركية','Turkish coffee',1,59],['كراميل ماكياتو','Caramel macchiato',1,141]];
+const RATE=1.12,CAP=300,BILL=6732.32,KEY='uva-split-g1';
+const API='https://script.google.com/macros/s/AKfycbzWKaRCb3PLq9SuSEPD3FXXQDAuAoHhp9CC9mIkuHaaIOe6iVm4ZoZHgMW6sOKz7qZiyg/exec';
+const ORG=(location.hash.match(/^#([a-f0-9]{32})$/)||[])[1]||'';
+// text/plain avoids a preflight; omitting credentials avoids Google's multi-account error.
+async function api(body){const c=new AbortController(),t=setTimeout(()=>c.abort(),40000);
+ try{const res=await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:c.signal}),j=await res.json();if(!j.ok)throw new Error(j.error);return j.data}finally{clearTimeout(t)}}
+const $=i=>document.getElementById(i);
+const r2=n=>Math.round((n+1e-9)*100)/100;
+const f=n=>r2(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=s=>{const t=String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/[^\d.]/g,'');return t===''||isNaN(+t)?null:+t};
+const blank=()=>({name:'',paid:'',note:'',idea:'',nowater:false,q:ITEMS.map(()=>({n:0,k:0,m:2}))});
+const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
+let me={...blank(),id:newId(),sent:false},people=[],busy=false;
+const units=x=>x.n+(x.k?x.k/x.m:0);
+const total=q=>r2(q.reduce((a,x,i)=>a+units(x)*ITEMS[i][3],0)*RATE);
+const qty=x=>[x.n?String(x.n):'',x.k?`${x.k===1?'واحد':x.k} على ${x.m===2?'شخصين':x.m>10?x.m+' شخصاً':x.m+' أشخاص'}`:''].filter(Boolean).join(' + ');
+const load=d=>{if(d&&d.me&&Array.isArray(d.me.q)&&d.me.q.length===ITEMS.length)me={...blank(),...d.me};if(!me.id)me.id=newId()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({me}))}catch(e){}};
+
+function verdict(s){return s>CAP?`عليك دفع ${f(s-CAP)} جنيه فوق الـ300`:s===CAP?'طلبك 300 جنيه بالضبط، وهو مغطّى بالكامل':`الـ300 تغطي طلبك ويتبقى لك منها ${f(CAP-s)} جنيه`}
+function settle(s,p){if(p===null)return'';const d=r2(s-p);
+ if(d>0)return`دفعت في المطعم أقل من قيمة طلبك: يتبقى عليك ${f(d)} جنيه للمنظّم.`+(d<=CAP?` إذا خُصم هذا المبلغ من الـ300 فستستلم ${f(CAP-d)}.`:'');
+ if(d<0)return`دفعت في المطعم أكثر من قيمة طلبك: لك ${f(-d)} جنيه عند المنظّم.`;return'ما دفعته في المطعم مطابق لقيمة طلبك.'}
+const flat=t=>String(t||'').replace(/\s+/g,' ').replace(/\[UVA:/g,'').replace(/الاسم: /g,'الاسم ').trim();
+const NOTE='ملاحظات: ',IDEA='اقتراح للمرة القادمة: ';
+function message(o){const s=total(o.q),p=num(o.paid);return['حساب الأواي داي','الاسم: '+o.name.trim(),'',...o.q.map((x,i)=>units(x)?`• ${ITEMS[i][0]} (${qty(x)}): ${f(units(x)*ITEMS[i][3]*RATE)}`:'').filter(Boolean),'','المجموع بعد الخدمة: '+f(s)+' جنيه',p===null?'':'المدفوع في المطعم: '+f(p)+' جنيه',verdict(s),settle(s,p),'',flat(o.note)&&NOTE+flat(o.note),flat(o.idea)&&IDEA+flat(o.idea)].filter((l,i,a)=>l||a[i-1]).join('\n')}
+const stepper=(i,k,l)=>`<div class="step"><button id="${k}p${i}" data-i="${i}" data-k="${k}" data-d="1" aria-label="زيادة ${l}">+</button><output id="${k}v${i}"></output><button id="${k}m${i}" data-i="${i}" data-k="${k}" data-d="-1" aria-label="إنقاص ${l}">−</button></div>`;
+$('items').innerHTML=ITEMS.map(([a,e,,p],i)=>`<div class="item" id="it${i}"><div class="top"><div class="nm"><b>${a}</b>${e?`<span class="en" dir="ltr" lang="en">${e}</span>`:''}<small>${f(p)} قبل الخدمة، <strong>${f(p*RATE)}</strong> بعدها</small></div>${stepper(i,'n',a)}</div><div class="sub"><button id="sh${i}" data-share="${i}" aria-expanded="false">صنف مشترك</button><span class="mine" id="mine${i}"></span></div><div class="share" id="box${i}" hidden><div class="top"><span>الكمية المشتركة؟</span>${stepper(i,'k','العدد المشترك')}</div><div class="top"><span>عدد الأشخاص وأنت منهم؟</span>${stepper(i,'m','عدد الأشخاص')}</div></div></div>`).join('');
+
+function draw(){
+ me.q.forEach((x,i)=>{const max=ITEMS[i][2],u=units(x);
+  for(const k of['n','k','m'])$(k+'v'+i).textContent=x[k];
+  $('np'+i).disabled=$('kp'+i).disabled=x.n+x.k>=max;$('nm'+i).disabled=!x.n;$('km'+i).disabled=x.k<=1;$('mm'+i).disabled=x.m<=2;$('mp'+i).disabled=x.m>=30;
+  $('sh'+i).disabled=!x.k&&x.n>=max;$('sh'+i).setAttribute('aria-expanded',!!x.k);$('sh'+i).textContent=x.k?'إلغاء المشاركة':'صنف مشترك';$('box'+i).hidden=!x.k;
+  $('it'+i).classList.toggle('on',u>0);$('mine'+i).textContent=u?'عليك '+f(u*ITEMS[i][3]*RATE):''});
+ const w=units(me.q[0]);if(w)me.nowater=false;
+ $('wno').setAttribute('aria-pressed',me.nowater);$('wyes').disabled=$('np0').disabled;$('wyes').textContent=w?'أضف زجاجة أخرى':'نعم، أضف زجاجة';
+ $('wtext').textContent=w?`مسجّل عليك: ${qty(me.q[0])}. تأكّد من العدد.`:me.nowater?'حسناً، لن يُحسب عليك ماء.':'هل شربت ماءً؟ سعر الزجاجة 25.76 جنيه بعد الخدمة.';
+ const s=total(me.q),p=num(me.paid),scale=Math.max(CAP,s);
+ $('sum').textContent=f(s)+' جنيه';$('g1').style.width=Math.min(s,CAP)/scale*100+'%';$('g2').style.right=CAP/scale*100+'%';$('g2').style.width=Math.max(0,s-CAP)/scale*100+'%';
+ $('gtext').textContent=s?verdict(s):'اختر طلباتك ليظهر الحساب';
+ $('lines').innerHTML=me.q.map((x,i)=>units(x)?`<div><dt>${ITEMS[i][0]} <span class="note">${qty(x)}</span></dt><dd>${f(units(x)*ITEMS[i][3]*RATE)}</dd></div>`:'').join('')+(s?`<div><dt>المجموع قبل الخدمة</dt><dd>${f(me.q.reduce((a,x,i)=>a+units(x)*ITEMS[i][3],0))}</dd></div><div><dt>المجموع بعد الخدمة</dt><dd>${f(s)}</dd></div>`:'<div><dt>لم تختر شيئاً بعد</dt></div>');
+ $('verdict').textContent=s?verdict(s):'';$('settle').textContent=s?settle(s,p):'';
+ if(!busy)$('send').textContent=me.sent?'إرسال التعديل':'إرسال';
+ save()}
+function drawBoard(){
+ const sum=people.reduce((a,o)=>a+total(o.q),0),paid=people.reduce((a,o)=>a+(num(o.paid)||0),0),row=(a,b,c)=>`<div><dt>${a}</dt><dd${c?' class="bad"':''}>${b}</dd></div>`;
+ $('totals').innerHTML=row('إجمالي الفاتورة',f(BILL))+row('مجموع ما سجّله الأشخاص',f(sum))+row(sum>BILL+.05?'مسجّل زيادةً على الفاتورة':'لم يسجّله أحد بعد',f(Math.abs(BILL-sum)),Math.abs(BILL-sum)>.05)+row('مجموع المدفوع في المطعم',f(paid))+row('الفرق عن الفاتورة',f(BILL-paid),BILL-paid>.05);
+ $('people').innerHTML=people.map(o=>{const s=total(o.q),p=num(o.paid),twin=people.filter(z=>z.name===o.name).length>1;return`<div class="person"><div class="top"><b>${esc(o.name)}${twin?' <span class="bad">(اسم مكرر)</span>':''}</b><b>${f(s)}</b></div><div>${verdictFor(s)}</div><div class="note">${p===null?'لم يُذكر المبلغ المدفوع':`دفع ${f(p)}، ${diff(s,p)}`}</div><div class="note">أخذ: ${o.q.map((x,j)=>units(x)?`${ITEMS[j][0]} (${qty(x)})`:'').filter(Boolean).join('، ')}</div></div>`}).join('')||'<p class="note">لم يصل أي رد بعد.</p>';
+ $('notes').innerHTML=people.filter(o=>o.note||o.idea).map(o=>`<div class="person"><b>${esc(o.name)}</b>${o.note?`<p class="said">ملاحظة: ${esc(o.note)}</p>`:''}${o.idea?`<p class="said">اقتراح: ${esc(o.idea)}</p>`:''}</div>`).join('')||'<p class="note">لا توجد ملاحظات بعد.</p>';
+ $('copynotes').disabled=!people.some(o=>o.idea);
+ $('gaps').innerHTML=ITEMS.map((t,i)=>{const d=t[2]-people.reduce((a,o)=>a+units(o.q[i]),0);return Math.abs(d)<.01?'':row(t[0],`${d>0?'ناقص':'زائد'} ${f(Math.abs(d))} من ${t[2]}`,d<0)}).join('')||row('كل الأصناف مطابقة','صحيح')}
+const verdictFor=s=>s>CAP?`عليه ${f(s-CAP)} فوق الـ300`:`يتبقى له ${f(CAP-s)} من الـ300`;
+const diff=(s,p)=>{const d=r2(s-p);return d>0?`يتبقى عليه للمنظّم ${f(d)}`:d<0?`له عند المنظّم ${f(-d)}`:'مطابق لطلبه'};
+async function copy(t,el){try{await navigator.clipboard.writeText(t);el.textContent='تم النسخ.'}catch(e){el.textContent='تعذّر النسخ على هذا الجهاز.'}}
+function ready(){let bad='';if(!me.name.trim())bad='name';else if(!total(me.q))bad='items';else if(!units(me.q[0])&&!me.nowater)bad='water';else if(num(me.paid)===null)bad='paid';
+ if(!bad)return true;
+ $('say').textContent={name:'اكتب اسمك أولاً.',items:'اختر طلباتك أولاً.',water:'أجب عن سؤال الماء أولاً.',paid:'اكتب المبلغ الذي دفعته في المطعم. إن لم تدفع فاكتب 0.'}[bad];
+ $(bad).scrollIntoView({block:'center'});if(bad==='name'||bad==='paid')$(bad).focus({preventScroll:true});$('gtext').textContent=$('say').textContent;return false}
+$('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.share){const x=me.q[b.dataset.share];x.k=x.k?0:1}else{const x=me.q[b.dataset.i];x[b.dataset.k]+=+b.dataset.d}draw()};
+$('wyes').onclick=()=>{me.q[0].n++;draw()};$('wno').onclick=()=>{me.nowater=true;me.q[0]={n:0,k:0,m:2};draw()};
+for(const k of['name','paid','note','idea'])$(k).oninput=e=>{me[k]=e.target.value;draw()};
+$('send').onclick=()=>{if(busy||!ready())return;busy=true;$('send').disabled=true;$('send').textContent='جارٍ الإرسال';$('say').textContent='';
+ const done=(ok)=>{busy=false;$('send').disabled=false;if(ok)me.sent=true;draw();$('say').textContent=ok?'تم الإرسال، شكراً لك.':'لم يتم الإرسال. تحقق من الاتصال ثم حاول مرة أخرى.'};
+ api({action:'submit',order:{id:me.id,name:me.name,paid:num(me.paid),note:me.note,idea:me.idea,q:me.q}}).then(()=>done(true),()=>done(false))};
+$('copy').onclick=()=>{if(ready())copy(message(me),$('say'))};
+let armed=0;$('clear').onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();$('say').textContent='اضغط مرة أخرى لمسح طلباتك.';return}armed=0;me={...blank(),id:newId(),sent:false};fill();$('say').textContent='تم مسح الطلبات.'};
+function refresh(){$('refresh').disabled=true;$('bsay').textContent='جارٍ تحميل الردود';
+ api({action:'list',key:ORG}).then(l=>{people=l;$('refresh').disabled=false;$('bsay').textContent='عدد الردود: '+l.length;drawBoard()}).catch(()=>{$('refresh').disabled=false;$('bsay').textContent='تعذّر تحميل الردود. حاول مرة أخرى.'})}
+$('refresh').onclick=refresh;
+$('copyall').onclick=()=>copy(['حساب الأواي داي',...people.map(o=>{const s=total(o.q),p=num(o.paid);return`• ${o.name}: طلبه ${f(s)}، ${verdictFor(s)}${p===null?'':'، '+diff(s,p)}`})].join('\n'),$('bsay'));
+$('copynotes').onclick=()=>copy(['اقتراحات لتحسين المرة القادمة',...people.filter(o=>o.idea).map(o=>'• '+flat(o.idea))].join('\n'),$('nsay'));
+function fill(){$('name').value=me.name;$('paid').value=me.paid;$('note').value=me.note;$('idea').value=me.idea;draw()}
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+if(ORG){$('calc').hidden=$('bar').hidden=true;$('board').hidden=false;refresh()}else fill();
+}
+</script>
+</body>
+</html>
