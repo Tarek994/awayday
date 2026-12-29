@@ -56,6 +56,7 @@ button:disabled{opacity:.35;cursor:default}
 .share .top+.top{margin-top:8px}
 .on{background:linear-gradient(var(--tint),var(--tint)) no-repeat 0/100% 100%;margin-inline:-18px;padding-inline:18px}
 .on .share{background:#fff}
+[hidden]{display:none!important}
 #skip{padding-top:18px;scroll-margin-top:16px}#skip p{margin:10px 0 0;font-weight:700}.note a{color:inherit;font-weight:700}
 .water{position:relative;overflow:hidden;background:var(--sun);border-radius:10px;padding:14px;margin:14px 0 4px}
 .water::before{content:'';position:absolute;inset:0 auto 0 0;width:46%;background:url(dream.jpg?v=2) 50% 30%/cover;-webkit-mask:linear-gradient(90deg,#000 78%,#0000);mask:linear-gradient(90deg,#000 78%,#0000)}
@@ -95,6 +96,8 @@ select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px
 <p class="lead">حدّد ما أكلته وشربته، واعرف حسابك من مبلغ الـ300 جنيه المخصص لك.</p>
 <section class="paper">
 <label for="who">اسمك</label><select id="who"><option value="">جارٍ تحميل الأسماء</option></select>
+<p id="sentbox" class="verdict" hidden></p>
+<div id="form">
 <div id="other" hidden><label for="name" class="gap">اكتب اسمك</label><input id="name" autocomplete="name" maxlength="40"></div>
 <div class="water" id="water"><b>لا تنسَ الماء!</b><span id="wtext">هل شربت ماءً؟ سعر الزجاجة 25.76 جنيه بعد الخدمة.</span><p class="dream">يلي شرب مي وما سجّلها، رح أبعتلو Ash ع المنام.</p>
 <div><button id="wyes">بعترف، شربت مي</button><button id="wno" aria-pressed="false">والله ما شربت مي</button></div></div>
@@ -102,18 +105,19 @@ select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px
 <p class="note">إذا تشاركت صنفاً مع غيرك، فاضغط «صنف مشترك». السعر النهائي يشمل 12% خدمة. <a href="#skip">ليس لك طلبات في هذه الفاتورة؟</a></p>
 <div id="items"></div>
 <div id="skip"><div class="acts"><button id="noitems" aria-pressed="false">ليس لي طلبات في هذه الفاتورة</button></div><p id="skiptext" role="status"></p></div>
+</div>
 </section>
 <section class="paper" id="result">
 <h2>فاتورتك</h2>
 <dl class="rows" id="lines"></dl>
 <div id="paybox"><label for="paid">كم دفعت في المطعم؟ (جنيه)</label><input id="paid" inputmode="decimal" autocomplete="off"></div>
 <p class="verdict" id="verdict"></p><p id="settle" class="note"></p>
-<label for="note" class="gap">ملاحظاتك (اختياري)</label><textarea id="note" class="short" maxlength="400"></textarea>
+<div id="extra"><label for="note" class="gap">ملاحظاتك (اختياري)</label><textarea id="note" class="short" maxlength="400"></textarea>
 <label for="idea" class="gap">كيف يمكننا تحسين اليوم الترفيهي في المرة القادمة؟ (اختياري)</label><textarea id="idea" class="short" maxlength="400"></textarea>
-<p class="note">تصل ملاحظاتك واقتراحاتك إلى المنظّم مع اسمك.</p>
+<p class="note">تصل ملاحظاتك واقتراحاتك إلى المنظّم مع اسمك.</p></div>
 <div class="acts"><button class="go" id="send">إرسال</button><button id="save">تنزيل الفاتورة</button><button id="clear">بدء من جديد</button></div>
 <p id="say" role="status"></p>
-<p class="note">لن يصل حسابك إلى المنظّم إلا بعد الضغط على «إرسال». يمكنك التعديل والإرسال مرة أخرى من الجهاز نفسه.</p>
+<p class="note" id="once">لن يصل حسابك إلى المنظّم إلا بعد الضغط على «إرسال». الإرسال مرة واحدة فقط، فراجع طلبك جيداً قبله.</p>
 </section>
 </main>
 <div id="bar"><div><div class="top"><span>حسابك بعد الخدمة</span><b id="sum"></b></div><div class="gauge" aria-hidden="true"><i id="g1"></i><u id="g2"></u></div><span id="gtext"></span></div></div>
@@ -123,7 +127,7 @@ select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px
 const KEY='uva-split-g1';
 const blank=()=>({person:'',name:'',paid:'',note:'',idea:'',nowater:false,skip:'',q:ITEMS.map(()=>({n:0,k:0,m:2}))});
 const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
-// Replies already sent from this device, by person, so each can still be edited.
+// Replies already sent from this device, by person, so each receipt can be opened again.
 let me={...blank(),id:newId(),sent:false},past={},busy=false;
 const load=d=>{if(d&&d.me&&Array.isArray(d.me.q)&&d.me.q.length===ITEMS.length)me={...blank(),...d.me};if(me.name&&!me.person)me.person='other';if(!me.id)me.id=newId();if(me.skip)me.skip='pending';if(d&&d.past&&typeof d.past==='object')past=d.past};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({me,past}))}catch(e){}};
@@ -158,7 +162,9 @@ const stepper=(i,k,l)=>`<div class="step"><button id="${k}p${i}" data-i="${i}" d
 $('items').innerHTML=ITEMS.map(([a,e,,p],i)=>`<div class="item" id="it${i}"><div class="top"><div class="nm"><b>${a}</b>${e?`<span class="en" dir="ltr" lang="en">${e}</span>`:''}<small>${f(p)} قبل الخدمة، <strong>${f(p*RATE)}</strong> بعدها</small></div>${stepper(i,'n',a)}</div><div class="sub"><button id="sh${i}" data-share="${i}" aria-expanded="false">صنف مشترك</button><span class="mine" id="mine${i}"></span></div><div class="share" id="box${i}" hidden><div class="top"><span>الكمية المشتركة؟</span>${stepper(i,'k','العدد المشترك')}</div><div class="top"><span>عدد الأشخاص وأنت منهم؟</span>${stepper(i,'m','عدد الأشخاص')}</div></div></div>`).join('');
 
 let roster=null;
-async function loadRoster(){try{roster=await api('roster',{})}catch(e){roster=roster||null}showRoster()}
+async function loadRoster(){try{roster=await api('roster',{});
+ // A reply the organizer deleted can be corrected and sent again.
+ for(const p of roster)if(!p.done){if(past[p.id])past[p.id].sent=false;if(me.sent&&me.person===String(p.id))me.sent=false}}catch(e){roster=roster||null}showRoster()}
 function showRoster(){
  const mine=p=>me.sent&&String(p.id)===me.person||!!past[p.id],l=roster||[];
  if(roster&&me.person&&me.person!=='other'&&!l.some(p=>String(p.id)===me.person&&(!p.done||mine(p)))){me.person='';me.name=''}
@@ -179,9 +185,10 @@ function draw(){
  $('gtext').textContent=me.skip?NOBILL:s?verdict(s):'اختر طلباتك ليظهر الحساب';
  $('lines').innerHTML=me.q.map((x,i)=>units(x)?`<div><dt>${ITEMS[i][0]} <span class="note">${qty(x)}</span></dt><dd>${f(units(x)*ITEMS[i][3]*RATE)}</dd></div>`:'').join('')+(s?`<div><dt>المجموع قبل الخدمة</dt><dd>${f(me.q.reduce((a,x,i)=>a+units(x)*ITEMS[i][3],0))}</dd></div><div><dt>المجموع بعد الخدمة</dt><dd>${f(s)}</dd></div>`:`<div><dt>${me.skip?'ليس لك طلبات في هذه الفاتورة':'لم تختر شيئاً بعد'}</dt></div>`);
  $('verdict').textContent=me.skip?NOBILL:s?p===null?verdict(s):final(s,p):'';$('settle').textContent=me.skip?'سيتواصل معك المنظّم عند الحاجة.':s?settle(s,p):'';
- $('paybox').hidden=$('save').hidden=!!me.skip;$('skiptext').textContent=me.skip?'اضغط «إرسال» في الأسفل ليصل ردك إلى المنظّم.':'';
+ $('paybox').hidden=me.sent||!!me.skip;$('save').hidden=!!me.skip;$('save').classList.toggle('go',me.sent);
+ $('sentbox').hidden=!me.sent;$('sentbox').textContent=me.skip?'تم إرسال ردك، شكراً لك. إذا أردت تعديل شيء، فتواصل مع المنظّم.':'تم إرسال طلبك، شكراً لك. يمكنك تنزيل فاتورتك من الأسفل. إذا أردت تعديل شيء، فتواصل مع المنظّم.';for(const i of['form','extra','send','clear','once'])$(i).hidden=me.sent;$('skiptext').textContent=me.skip?'اضغط «إرسال» في الأسفل ليصل ردك إلى المنظّم.':'';
  $('noitems').setAttribute('aria-pressed',!!me.skip);
- if(!busy)$('send').textContent=me.sent?'إرسال التعديل':'إرسال';
+ if(!busy)$('send').textContent='إرسال';
  save()}
 function ready(){let bad='';if(!me.person)bad='who';else if(!me.name.trim())bad='name';else if(me.skip)bad='';else if(!total(me.q))bad='items';else if(!units(me.q[0])&&!me.nowater)bad='water';else if(num(me.paid)===null)bad='paid';
  if(!bad)return true;
@@ -198,11 +205,11 @@ $('who').onchange=e=>{const v=e.target.value,p=(roster||[]).find(p=>String(p.id)
  if(me.person){if(me.sent)past[me.person]=me;me={...blank(),id:newId(),sent:false,...past[v]};delete past[v];kept=null;$('say').textContent=''}
  me.person=v;if(p)me.name=p.name;else if(!me.sent)me.name='';fill()};
 for(const k of['name','paid','note','idea'])$(k).oninput=e=>{me[k]=e.target.value;draw()};
-$('send').onclick=()=>{if(busy||!ready())return;busy=true;$('send').disabled=$('who').disabled=true;$('send').textContent='جارٍ الإرسال';$('say').textContent='';
- const was=me.person,done=async ok=>{if(ok)me.sent=true;await loadRoster();busy=false;$('send').disabled=$('who').disabled=false;draw();$('say').textContent=ok?'تم الإرسال، شكراً لك.':was&&!me.person?'هذا الاسم سُجّل من جهاز آخر. اختر اسمك مرة أخرى، أو تواصل مع المنظّم.':'لم يتم الإرسال. تحقق من الاتصال ثم حاول مرة أخرى.'};
+$('send').onclick=()=>{if(busy||me.sent||!ready())return;busy=true;$('send').disabled=$('who').disabled=true;$('send').textContent='جارٍ الإرسال';$('say').textContent='';
+ const was=me.person,done=async ok=>{if(ok)me.sent=true;await loadRoster();busy=false;$('send').disabled=$('who').disabled=false;draw();if(ok)$('who').scrollIntoView({block:'center'});$('say').textContent=ok?'':was&&!me.person?'هذا الاسم سُجّل من جهاز آخر. اختر اسمك مرة أخرى، أو تواصل مع المنظّم.':'لم يتم الإرسال. تحقق من الاتصال ثم حاول مرة أخرى.'};
  api('submit_order',{p_order:{id:me.id,person:me.person==='other'?null:+me.person,name:me.name,skip:me.skip,paid:me.skip?0:num(me.paid),note:me.note,idea:me.idea,q:me.q}}).then(()=>done(true),()=>done(false))};
 $('save').onclick=async()=>{if(!ready())return;try{const c=await receipt(me),b=await new Promise(r=>c.toBlob(r,'image/png')),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='awayday-receipt.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);$('say').textContent='تم تنزيل الفاتورة صورةً على جهازك.'}catch(e){$('say').textContent='تعذّر تنزيل الفاتورة على هذا الجهاز.'}};
-let armed=0;$('clear').onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();$('say').textContent='اضغط مرة أخرى لمسح طلباتك.';return}armed=0;me=me.sent?{...blank(),id:me.id,sent:true,person:me.person,name:me.name}:{...blank(),id:newId(),sent:false};fill();showRoster();$('say').textContent='تم مسح الطلبات.'};
+let armed=0;$('clear').onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();$('say').textContent='اضغط مرة أخرى لمسح طلباتك.';return}armed=0;me={...blank(),id:newId(),sent:false};fill();showRoster();$('say').textContent='تم مسح الطلبات.'};
 function fill(){$('name').value=me.name;$('paid').value=me.paid;$('note').value=me.note;$('idea').value=me.idea;draw()}
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 fill();loadRoster();
