@@ -116,13 +116,14 @@ let me={...blank(),id:newId(),sent:false},busy=false;
 const load=d=>{if(d&&d.me&&Array.isArray(d.me.q)&&d.me.q.length===ITEMS.length)me={...blank(),...d.me};if(me.name&&!me.person)me.person='other';if(!me.id)me.id=newId()};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({me}))}catch(e){}};
 
-function verdict(s){return s>CAP?`عليك دفع ${f(s-CAP)} جنيه فوق الـ300`:s===CAP?'طلبك 300 جنيه بالضبط، وهو مغطّى بالكامل':`الـ300 تغطي طلبك ويتبقى لك منها ${f(CAP-s)} جنيه`}
-function settle(s,p){if(p===null)return'';const d=r2(s-p);
- if(d>0)return`دفعت في المطعم أقل من قيمة طلبك: يتبقى عليك ${f(d)} جنيه للمنظّم.`+(d<=CAP?` إذا خُصم هذا المبلغ من الـ300 فستستلم ${f(CAP-d)}.`:'');
- if(d<0)return`دفعت في المطعم أكثر من قيمة طلبك: لك ${f(-d)} جنيه عند المنظّم.`;return'ما دفعته في المطعم مطابق لقيمة طلبك.'}
+function verdict(s){return s>CAP?`طلبك يزيد على الـ300 بمقدار ${f(s-CAP)} جنيه`:s===CAP?'طلبك 300 جنيه بالضبط، وهو مغطّى بالكامل':`الـ300 تغطي طلبك ويتبقى لك منها ${f(CAP-s)} جنيه`}
+// One net result: the allowance plus or minus the difference paid at the restaurant.
+function final(s,p){const g=r2(CAP+p-s);return g>0?`المبلغ الذي ستستلمه: ${f(g)} جنيه`:g<0?`المبلغ الذي عليك دفعه: ${f(-g)} جنيه`:'لا شيء لك ولا عليك'}
+function settle(s,p){if(p===null)return'اكتب ما دفعته في المطعم لتظهر النتيجة النهائية.';const d=r2(p-s);
+ return(d>0?`الـ300 المخصصة لك، زائد ${f(d)} دفعتها أكثر من قيمة طلبك.`:d<0?`الـ300 المخصصة لك، ناقص ${f(-d)} لم تدفعها من قيمة طلبك.`:'الـ300 المخصصة لك كاملة، لأن ما دفعته مطابق لقيمة طلبك.')+(s>CAP?` كلفة طلبك عليك فوق الـ300 هي ${f(s-CAP)}.`:'')}
 const flat=t=>String(t||'').replace(/\s+/g,' ').replace(/\[UVA:/g,'').replace(/الاسم: /g,'الاسم ').trim();
 const NOTE='ملاحظات: ',IDEA='اقتراح للمرة القادمة: ';
-function message(o){const s=total(o.q),p=num(o.paid);return['حساب الأواي داي','الاسم: '+o.name.trim(),'',...o.q.map((x,i)=>units(x)?`• ${ITEMS[i][0]} (${qty(x)}): ${f(units(x)*ITEMS[i][3]*RATE)}`:'').filter(Boolean),'','المجموع بعد الخدمة: '+f(s)+' جنيه',p===null?'':'المدفوع في المطعم: '+f(p)+' جنيه',verdict(s),settle(s,p),'',flat(o.note)&&NOTE+flat(o.note),flat(o.idea)&&IDEA+flat(o.idea)].filter((l,i,a)=>l||a[i-1]).join('\n')}
+function message(o){const s=total(o.q),p=num(o.paid);return['حساب الأواي داي','الاسم: '+o.name.trim(),'',...o.q.map((x,i)=>units(x)?`• ${ITEMS[i][0]} (${qty(x)}): ${f(units(x)*ITEMS[i][3]*RATE)}`:'').filter(Boolean),'','المجموع بعد الخدمة: '+f(s)+' جنيه',p===null?'':'المدفوع في المطعم: '+f(p)+' جنيه',p===null?verdict(s):final(s,p),settle(s,p),'',flat(o.note)&&NOTE+flat(o.note),flat(o.idea)&&IDEA+flat(o.idea)].filter((l,i,a)=>l||a[i-1]).join('\n')}
 const stepper=(i,k,l)=>`<div class="step"><button id="${k}p${i}" data-i="${i}" data-k="${k}" data-d="1" aria-label="زيادة ${l}">+</button><output id="${k}v${i}"></output><button id="${k}m${i}" data-i="${i}" data-k="${k}" data-d="-1" aria-label="إنقاص ${l}">−</button></div>`;
 $('items').innerHTML=ITEMS.map(([a,e,,p],i)=>`<div class="item" id="it${i}"><div class="top"><div class="nm"><b>${a}</b>${e?`<span class="en" dir="ltr" lang="en">${e}</span>`:''}<small>${f(p)} قبل الخدمة، <strong>${f(p*RATE)}</strong> بعدها</small></div>${stepper(i,'n',a)}</div><div class="sub"><button id="sh${i}" data-share="${i}" aria-expanded="false">صنف مشترك</button><span class="mine" id="mine${i}"></span></div><div class="share" id="box${i}" hidden><div class="top"><span>الكمية المشتركة؟</span>${stepper(i,'k','العدد المشترك')}</div><div class="top"><span>عدد الأشخاص وأنت منهم؟</span>${stepper(i,'m','عدد الأشخاص')}</div></div></div>`).join('');
 
@@ -147,7 +148,7 @@ function draw(){
  $('sum').textContent=f(s)+' جنيه';$('g1').style.width=Math.min(s,CAP)/scale*100+'%';$('g2').style.right=CAP/scale*100+'%';$('g2').style.width=Math.max(0,s-CAP)/scale*100+'%';
  $('gtext').textContent=s?verdict(s):'اختر طلباتك ليظهر الحساب';
  $('lines').innerHTML=me.q.map((x,i)=>units(x)?`<div><dt>${ITEMS[i][0]} <span class="note">${qty(x)}</span></dt><dd>${f(units(x)*ITEMS[i][3]*RATE)}</dd></div>`:'').join('')+(s?`<div><dt>المجموع قبل الخدمة</dt><dd>${f(me.q.reduce((a,x,i)=>a+units(x)*ITEMS[i][3],0))}</dd></div><div><dt>المجموع بعد الخدمة</dt><dd>${f(s)}</dd></div>`:'<div><dt>لم تختر شيئاً بعد</dt></div>');
- $('verdict').textContent=s?verdict(s):'';$('settle').textContent=s?settle(s,p):'';
+ $('verdict').textContent=s?p===null?verdict(s):final(s,p):'';$('settle').textContent=s?settle(s,p):'';
  if(!busy)$('send').textContent=me.sent?'إرسال التعديل':'إرسال';
  save()}
 async function copy(t,el){try{await navigator.clipboard.writeText(t);el.textContent='تم النسخ.'}catch(e){el.textContent='تعذّر النسخ على هذا الجهاز.'}}
