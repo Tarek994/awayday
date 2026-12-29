@@ -56,13 +56,14 @@ button:disabled{opacity:.35;cursor:default}
 .share .top+.top{margin-top:8px}
 .on{background:linear-gradient(var(--tint),var(--tint)) no-repeat 0/100% 100%;margin-inline:-18px;padding-inline:18px}
 .on .share{background:#fff}
+#skip{padding-top:18px;scroll-margin-top:16px}#skip p{margin:10px 0 0;font-weight:700}.note a{color:inherit;font-weight:700}
 .water{position:relative;overflow:hidden;background:var(--sun);border-radius:10px;padding:14px;margin:14px 0 4px}
 .water::before{content:'';position:absolute;inset:0 auto 0 0;width:46%;background:url(dream.jpg?v=2) 50% 30%/cover;-webkit-mask:linear-gradient(90deg,#000 78%,#0000);mask:linear-gradient(90deg,#000 78%,#0000)}
 .water>*{position:relative}
 .water>b,.water>span,.water>p{display:block;margin:0;padding-left:44%}
 .water .dream{font-weight:700;margin-top:8px}
 .water div{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.water button[aria-pressed=true]{background:var(--grape);color:#fff;border-color:var(--grape)}
+#skip button[aria-pressed=true],.water button[aria-pressed=true]{background:var(--grape);color:#fff;border-color:var(--grape)}
 .rows{margin:10px 0}
 .rows div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}
 .rows dd{margin:0;font-weight:700;white-space:nowrap}
@@ -98,13 +99,14 @@ select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px
 <div class="water" id="water"><b>لا تنسَ الماء!</b><span id="wtext">هل شربت ماءً؟ سعر الزجاجة 25.76 جنيه بعد الخدمة.</span><p class="dream">يلي شرب مي وما سجّلها، رح أبعتلو Ash ع المنام.</p>
 <div><button id="wyes">بعترف، شربت مي</button><button id="wno" aria-pressed="false">والله ما شربت مي</button></div></div>
 <h2 style="margin:20px 0 4px">ماذا طلبت؟</h2>
-<p class="note">إذا تشاركت صنفاً مع غيرك، فاضغط «صنف مشترك». السعر النهائي يشمل 12% خدمة.</p>
+<p class="note">إذا تشاركت صنفاً مع غيرك، فاضغط «صنف مشترك». السعر النهائي يشمل 12% خدمة. <a href="#skip">لم تطلب شيئاً من هذه الفاتورة؟</a></p>
 <div id="items"></div>
+<div id="skip"><h2>ليس لك شيء في هذه الفاتورة؟</h2><div class="acts"><button data-skip="none" aria-pressed="false">ما طلبت شي</button><button data-skip="outside" aria-pressed="false">طلبت من برا الفاتورة</button></div><p id="skiptext" role="status"></p></div>
 </section>
 <section class="paper" id="result">
 <h2>فاتورتك</h2>
 <dl class="rows" id="lines"></dl>
-<label for="paid">كم دفعت في المطعم؟ (جنيه)</label><input id="paid" inputmode="decimal" autocomplete="off">
+<div id="paybox"><label for="paid">كم دفعت في المطعم؟ (جنيه)</label><input id="paid" inputmode="decimal" autocomplete="off"></div>
 <p class="verdict" id="verdict"></p><p id="settle" class="note"></p>
 <label for="note" class="gap">ملاحظاتك (اختياري)</label><textarea id="note" class="short" maxlength="400"></textarea>
 <label for="idea" class="gap">كيف يمكننا تحسين اليوم الترفيهي في المرة القادمة؟ (اختياري)</label><textarea id="idea" class="short" maxlength="400"></textarea>
@@ -119,31 +121,33 @@ select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px
 <script>
 {
 const KEY='uva-split-g1';
-const blank=()=>({person:'',name:'',paid:'',note:'',idea:'',nowater:false,q:ITEMS.map(()=>({n:0,k:0,m:2}))});
+const blank=()=>({person:'',name:'',paid:'',note:'',idea:'',nowater:false,skip:'',q:ITEMS.map(()=>({n:0,k:0,m:2}))});
 const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
 let me={...blank(),id:newId(),sent:false},busy=false;
 const load=d=>{if(d&&d.me&&Array.isArray(d.me.q)&&d.me.q.length===ITEMS.length)me={...blank(),...d.me};if(me.name&&!me.person)me.person='other';if(!me.id)me.id=newId()};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({me}))}catch(e){}};
 
 function verdict(s){return s>CAP?`طلبك يزيد على الـ300 بمقدار ${f(s-CAP)} جنيه`:s===CAP?'طلبك 300 جنيه بالضبط، وهو مغطّى بالكامل':`الـ300 تغطي طلبك ويتبقى لك منها ${f(CAP-s)} جنيه`}
+const SKIP={none:['ما طلبت شي','لم تطلب شيئاً، فالـ300 المخصصة لك كاملة.'],outside:['طلبت من برا الفاتورة','طلبك خارج هذه الفاتورة، فالـ300 المخصصة لك كاملة.']};
 // One net result: the allowance plus or minus the difference paid at the restaurant.
 function final(s,p){const g=r2(CAP+p-s);return g>0?`المبلغ الذي ستستلمه: ${f(g)} جنيه`:g<0?`المبلغ الذي عليك دفعه: ${f(-g)} جنيه`:'لا شيء لك ولا عليك'}
 function settle(s,p){if(p===null)return'اكتب ما دفعته في المطعم لتظهر النتيجة النهائية.';const d=r2(p-s);
  return(d>0?`الـ300 المخصصة لك، زائد ${f(d)} دفعتها أكثر من قيمة طلبك.`:d<0?`الـ300 المخصصة لك، ناقص ${f(-d)} لم تدفعها من قيمة طلبك.`:'الـ300 المخصصة لك كاملة، لأن ما دفعته مطابق لقيمة طلبك.')+(s>CAP?` كلفة طلبك عليك فوق الـ300 هي ${f(s-CAP)}.`:'')}
 // Receipt as an image: easy to keep or share from a phone.
 async function receipt(o){
- const s=total(o.q),p=num(o.paid),sub=o.q.reduce((a,x,i)=>a+units(x)*ITEMS[i][3],0),rows=o.q.map((x,i)=>[x,ITEMS[i]]).filter(([x])=>units(x));
+ const s=total(o.q),p=o.skip?0:num(o.paid),sub=o.q.reduce((a,x,i)=>a+units(x)*ITEMS[i][3],0),rows=o.q.map((x,i)=>[x,ITEMS[i]]).filter(([x])=>units(x));
  await Promise.all(['400','500','700'].map(w=>document.fonts.load(w+' 20px Poppins, Tajawal','فاتورة 12'))).catch(()=>{});
  const W=720,M=40,c=document.createElement('canvas'),g=c.getContext('2d'),font=(z,w=400)=>g.font=`${w} ${z}px Poppins,Tajawal,Tahoma,sans-serif`;
  const wrap=(t,w)=>{const l=[''];for(const a of t.split(' ')){const n=(l[l.length-1]+' '+a).trim();if(g.measureText(n).width>w&&l[l.length-1])l.push(a);else l[l.length-1]=n}return l};
- font(28,700);const big=wrap(final(s,p),W-2*M-48);font(19);const why=wrap(settle(s,p),W-2*M-48);
- const box=44+big.length*40+why.length*30,H=150+56+rows.length*66+5*44+30+box+40;
+ font(28,700);const big=wrap(final(s,p),W-2*M-48);font(19);const why=wrap(o.skip?SKIP[o.skip][1]:settle(s,p),W-2*M-48);
+ const box=44+big.length*40+why.length*30,H=150+56+(rows.length||1)*66+5*44+30+box+40;
  c.width=W*2;c.height=H*2;g.scale(2,2);
  const R=(t,y,col='#23101f')=>{g.direction='rtl';g.textAlign='right';g.fillStyle=col;g.fillText(t,W-M,y)},L=(t,y,x=M,col='#23101f')=>{g.direction='ltr';g.textAlign='left';g.fillStyle=col;g.fillText(t,x,y)};
  const rule=y=>{g.strokeStyle='#d9ced6';g.setLineDash([5,5]);g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();g.setLineDash([])};
  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#3b1033';g.fillRect(0,0,W,128);g.fillStyle='#ffd43b';g.fillRect(0,128,W,4);
  font(34,700);R('فاتورة الأواي داي',58,'#fff');font(22,500);R(o.name.trim(),98,'#ffd43b');
  let y=184;font(17,500);R('الصنف',y,'#6d5a69');L('السعر',y,230,'#6d5a69');L('المجموع',y,M,'#6d5a69');y+=16;rule(y);
+ if(o.skip){font(21,700);R(SKIP[o.skip][0],y+38);y+=66;rule(y)}
  for(const [x,t] of rows){font(21,700);R(t[0],y+30);font(16);R('الكمية: '+qty(x),y+54,'#6d5a69');font(20);L(f(t[3]),y+38,230);font(20,700);L(f(units(x)*t[3]),y+38);y+=66;rule(y)}
  for(const [a,b,w] of [['المجموع قبل الخدمة',f(sub),400],['خدمة 12%',f(s-sub),400],['قيمة الطلب بعد الخدمة',f(s),700],['دفعت في المطعم',f(p),400],['المبلغ المخصص لك',f(CAP),400]]){font(20,w);R(a,y+31);L(b,y+31);y+=44}
  y+=22;g.fillStyle='#f7f0f5';g.fillRect(M,y,W-2*M,box);g.fillStyle='#ffd43b';g.fillRect(W-M-6,y,6,box);
@@ -170,25 +174,31 @@ function draw(){
  const w=units(me.q[0]);if(w)me.nowater=false;
  $('wno').setAttribute('aria-pressed',me.nowater);$('wyes').disabled=$('np0').disabled;$('wyes').textContent=w?'كمان وحدة':'بعترف، شربت مي';
  $('wtext').textContent=w?`مسجّل عليك: ${qty(me.q[0])}. تأكّد من العدد.`:me.nowater?'حسناً، لن يُحسب عليك ماء.':'هل شربت ماءً؟ سعر الزجاجة 25.76 جنيه بعد الخدمة.';
- const s=total(me.q),p=num(me.paid),scale=Math.max(CAP,s);
+ const s=total(me.q),p=me.skip?0:num(me.paid),scale=Math.max(CAP,s);
  $('sum').textContent=f(s)+' جنيه';$('g1').style.width=Math.min(s,CAP)/scale*100+'%';$('g2').style.right=CAP/scale*100+'%';$('g2').style.width=Math.max(0,s-CAP)/scale*100+'%';
- $('gtext').textContent=s?verdict(s):'اختر طلباتك ليظهر الحساب';
- $('lines').innerHTML=me.q.map((x,i)=>units(x)?`<div><dt>${ITEMS[i][0]} <span class="note">${qty(x)}</span></dt><dd>${f(units(x)*ITEMS[i][3]*RATE)}</dd></div>`:'').join('')+(s?`<div><dt>المجموع قبل الخدمة</dt><dd>${f(me.q.reduce((a,x,i)=>a+units(x)*ITEMS[i][3],0))}</dd></div><div><dt>المجموع بعد الخدمة</dt><dd>${f(s)}</dd></div>`:'<div><dt>لم تختر شيئاً بعد</dt></div>');
- $('verdict').textContent=s?p===null?verdict(s):final(s,p):'';$('settle').textContent=s?settle(s,p):'';
+ $('gtext').textContent=me.skip?SKIP[me.skip][1]:s?verdict(s):'اختر طلباتك ليظهر الحساب';
+ $('lines').innerHTML=me.q.map((x,i)=>units(x)?`<div><dt>${ITEMS[i][0]} <span class="note">${qty(x)}</span></dt><dd>${f(units(x)*ITEMS[i][3]*RATE)}</dd></div>`:'').join('')+(s?`<div><dt>المجموع قبل الخدمة</dt><dd>${f(me.q.reduce((a,x,i)=>a+units(x)*ITEMS[i][3],0))}</dd></div><div><dt>المجموع بعد الخدمة</dt><dd>${f(s)}</dd></div>`:`<div><dt>${me.skip?SKIP[me.skip][0]:'لم تختر شيئاً بعد'}</dt></div>`);
+ $('verdict').textContent=me.skip?final(0,0):s?p===null?verdict(s):final(s,p):'';$('settle').textContent=me.skip?SKIP[me.skip][1]:s?settle(s,p):'';
+ $('paybox').hidden=!!me.skip;$('skiptext').textContent=me.skip?`لك ${CAP} جنيه كاملة. اضغط «إرسال» في الأسفل لتصل إلى المنظّم.`:'';
+ for(const b of document.querySelectorAll('[data-skip]'))b.setAttribute('aria-pressed',b.dataset.skip===me.skip);
  if(!busy)$('send').textContent=me.sent?'إرسال التعديل':'إرسال';
  save()}
-function ready(){let bad='';if(!me.person)bad='who';else if(!me.name.trim())bad='name';else if(!total(me.q))bad='items';else if(!units(me.q[0])&&!me.nowater)bad='water';else if(num(me.paid)===null)bad='paid';
+function ready(){let bad='';if(!me.person)bad='who';else if(!me.name.trim())bad='name';else if(me.skip)bad='';else if(!total(me.q))bad='items';else if(!units(me.q[0])&&!me.nowater)bad='water';else if(num(me.paid)===null)bad='paid';
  if(!bad)return true;
- $('say').textContent={who:'اختر اسمك من القائمة أولاً.',name:'اكتب اسمك أولاً.',items:'اختر طلباتك أولاً.',water:'أجب عن سؤال الماء أولاً.',paid:'اكتب المبلغ الذي دفعته في المطعم. إن لم تدفع فاكتب 0.'}[bad];
+ $('say').textContent={who:'اختر اسمك من القائمة أولاً.',name:'اكتب اسمك أولاً.',items:'اختر طلباتك أولاً، أو حدّد في نهاية القائمة أنك لم تطلب شيئاً.',water:'أجب عن سؤال الماء أولاً.',paid:'اكتب المبلغ الذي دفعته في المطعم. إن لم تدفع فاكتب 0.'}[bad];
  $(bad).scrollIntoView({block:'center'});if(bad==='who'||bad==='name'||bad==='paid')$(bad).focus({preventScroll:true});$('gtext').textContent=$('say').textContent;return false}
-$('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+// Choosing "nothing" sets the picked items aside; choosing it again brings them back.
+let kept=null;
+$('skip').onclick=e=>{const v=e.target.dataset.skip;if(!v)return;
+ if(me.skip===v){me.skip='';if(kept)me.q=kept;kept=null}else{if(!me.skip)kept=me.q;me.skip=v;me.q=blank().q}draw()};
+$('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;me.skip='';
  if(b.dataset.share){const x=me.q[b.dataset.share];x.k=x.k?0:1}else{const x=me.q[b.dataset.i];x[b.dataset.k]+=+b.dataset.d}draw()};
-$('wyes').onclick=()=>{me.q[0].n++;draw()};$('wno').onclick=()=>{me.nowater=true;me.q[0]={n:0,k:0,m:2};draw()};
+$('wyes').onclick=()=>{me.skip='';me.q[0].n++;draw()};$('wno').onclick=()=>{me.nowater=true;me.q[0]={n:0,k:0,m:2};draw()};
 $('who').onchange=e=>{me.person=e.target.value;const p=(roster||[]).find(p=>String(p.id)===me.person);me.name=p?p.name:'';$('name').value='';draw()};
 for(const k of['name','paid','note','idea'])$(k).oninput=e=>{me[k]=e.target.value;draw()};
 $('send').onclick=()=>{if(busy||!ready())return;busy=true;$('send').disabled=true;$('send').textContent='جارٍ الإرسال';$('say').textContent='';
  const was=me.person,done=async ok=>{if(ok)me.sent=true;await loadRoster();busy=false;$('send').disabled=false;draw();$('say').textContent=ok?'تم الإرسال، شكراً لك.':was&&!me.person?'هذا الاسم سُجّل من جهاز آخر. اختر اسمك مرة أخرى، أو تواصل مع المنظّم.':'لم يتم الإرسال. تحقق من الاتصال ثم حاول مرة أخرى.'};
- api('submit_order',{p_order:{id:me.id,person:me.person==='other'?null:+me.person,name:me.name,paid:num(me.paid),note:me.note,idea:me.idea,q:me.q}}).then(()=>done(true),()=>done(false))};
+ api('submit_order',{p_order:{id:me.id,person:me.person==='other'?null:+me.person,name:me.name,skip:me.skip,paid:me.skip?0:num(me.paid),note:me.note,idea:me.idea,q:me.q}}).then(()=>done(true),()=>done(false))};
 $('save').onclick=async()=>{if(!ready())return;try{const c=await receipt(me),b=await new Promise(r=>c.toBlob(r,'image/png')),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='awayday-receipt.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);$('say').textContent='تم تنزيل الفاتورة صورةً على جهازك.'}catch(e){$('say').textContent='تعذّر تنزيل الفاتورة على هذا الجهاز.'}};
 let armed=0;$('clear').onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();$('say').textContent='اضغط مرة أخرى لمسح طلباتك.';return}armed=0;me=me.sent?{...blank(),id:me.id,sent:true,person:me.person,name:me.name}:{...blank(),id:newId(),sent:false};fill();showRoster();$('say').textContent='تم مسح الطلبات.'};
 function fill(){$('name').value=me.name;$('paid').value=me.paid;$('note').value=me.note;$('idea').value=me.idea;draw()}
