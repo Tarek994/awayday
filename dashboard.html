@@ -27,6 +27,7 @@ h1{font-size:34px}h2{font-size:23px;margin-bottom:10px}
 section{padding-block:26px;border-bottom:1px solid var(--line)}
 button,.btn{font:inherit;font-weight:500;color:var(--ink);background:#fff;border:1.5px solid #9d8797;border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer}
 button:disabled{opacity:.45;cursor:default}
+.btn{display:inline-flex;align-items:center;text-decoration:none}
 .go{background:var(--sun);border-color:var(--sun);font-weight:700}
 input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid #9d8797;border-radius:8px;padding:8px 12px;min-height:44px;width:100%}
 textarea{min-height:110px}
@@ -59,7 +60,7 @@ dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;border-bo
 </head>
 <body>
 <div class="top"><div class="in">
-<div class="bar"><h1>لوحة المتابعة</h1><div class="bar"><button class="go" id="refresh" hidden>تحديث</button><button id="out" hidden>خروج</button></div></div>
+<div class="bar"><h1>لوحة المتابعة</h1><div class="bar"><button class="go" id="refresh" hidden>تحديث</button><button id="out" hidden>خروج</button><a class="btn" href="./">الرئيسية</a></div></div>
 <form id="login" hidden><label for="user">اسم المستخدم</label><input id="user" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" required><label for="pass">كلمة السر</label><input id="pass" type="password" autocomplete="current-password" dir="ltr" required><button class="go" id="enter">دخول</button></form>
 <div id="sums" hidden>
 <div id="stats"></div>

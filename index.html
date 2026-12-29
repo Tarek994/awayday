@@ -21,11 +21,13 @@ h1,h2{line-height:1.2;margin:0}
 h1{font-size:36px;color:#fff}
 h2{font-size:23px}
 .lead{color:#fff;margin:0 0 18px;font-weight:500}
-.hero{background:#2a0a24;border-bottom:2px solid var(--sun);overflow:hidden}
-.hero>div{position:relative;max-width:640px;height:264px;margin:auto;padding:16px;padding-left:min(46%,285px);display:flex;flex-direction:column;justify-content:center;gap:12px}
-.hero>div::before{content:'';position:absolute;inset:0 auto 0 0;width:64%;background:url(host.jpg) 50% 32%/cover;opacity:.7;-webkit-mask:linear-gradient(90deg,#0000,#000 16%,#000 55%,#0000);mask:linear-gradient(90deg,#0000,#000 16%,#000 55%,#0000)}
+.hero{background:#2a0a24;overflow:hidden}
+.hero>div{position:relative;max-width:640px;min-height:300px;margin:auto;padding:20px 16px 20px 176px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.hero>div::before{content:'';position:absolute;left:0;top:0;bottom:0;width:200px;background:url(host.jpg?v=2) 50% 40%/cover;opacity:.8;-webkit-mask:linear-gradient(90deg,#0000,#000 14%,#000 72%,#0000);mask:linear-gradient(90deg,#0000,#000 14%,#000 72%,#0000)}
 .hero h1,.hero p{position:relative}
-.hero p{margin:0;color:var(--sun);font-size:21px;font-weight:700;line-height:1.4}
+.hero h1{font-size:29px}
+.hero p{margin:0;color:var(--sun);font-size:19px;font-weight:700;line-height:1.5}
+@media(min-width:600px){.hero>div{padding-left:240px}.hero h1{font-size:36px}.hero p{font-size:23px}.hero>div::before{width:230px}}
 .paper{background:var(--paper);padding:22px 18px 30px;margin-bottom:22px;
  --z:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;
  -webkit-mask:var(--z);mask:var(--z)}
@@ -55,7 +57,7 @@ button:disabled{opacity:.35;cursor:default}
 .on{background:linear-gradient(var(--tint),var(--tint)) no-repeat 0/100% 100%;margin-inline:-18px;padding-inline:18px}
 .on .share{background:#fff}
 .water{position:relative;overflow:hidden;background:var(--sun);border-radius:10px;padding:14px;margin:14px 0 4px}
-.water::before{content:'';position:absolute;inset:0 auto 0 0;width:50%;background:url(dream.jpg) 50% 40%/cover;opacity:.75;-webkit-mask:linear-gradient(90deg,#000 55%,#0000);mask:linear-gradient(90deg,#000 55%,#0000)}
+.water::before{content:'';position:absolute;inset:0 auto 0 0;width:46%;background:url(dream.jpg?v=2) 50% 30%/cover;-webkit-mask:linear-gradient(90deg,#000 78%,#0000);mask:linear-gradient(90deg,#000 78%,#0000)}
 .water>*{position:relative}
 .water>b,.water>span,.water>p{display:block;margin:0;padding-left:44%}
 .water .dream{font-weight:700;margin-top:8px}
@@ -87,14 +89,14 @@ select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px
 </head>
 <body>
 <nav aria-label="التنقل"><div><b>الأواي داي</b><a class="btn" href="dashboard.html" lang="en" dir="ltr">Admin</a></div></nav>
-<header class="hero"><div><h1>حساب الأواي داي</h1><p>دفعت عنكم وساكت، بس شايفكم كلكم.</p></div></header>
+<header class="hero"><div><h1>حساب الأواي داي</h1><p>لبست قناع مشان ما تعرفوني، إجا وقت الحساب و855 جنيه زيادة دفّعتوني!!</p></div></header>
 <main id="calc">
 <p class="lead">حدّد ما أكلته وشربته، واعرف حسابك من مبلغ الـ300 جنيه المخصص لك.</p>
 <section class="paper">
 <label for="who">اسمك</label><select id="who"><option value="">جارٍ تحميل الأسماء</option></select>
 <div id="other" hidden><label for="name" class="gap">اكتب اسمك</label><input id="name" autocomplete="name" maxlength="40"></div>
-<div class="water" id="water"><b>لا تنسَ الماء!</b><span id="wtext">هل شربت ماءً؟ سعر الزجاجة 25.76 جنيه بعد الخدمة.</span><p class="dream">يلي شرب مي وما سجّلها، رح ابعتله Ash ع المنام.</p>
-<div><button id="wyes">نعم، أضف زجاجة</button><button id="wno" aria-pressed="false">لم أشرب ماءً</button></div></div>
+<div class="water" id="water"><b>لا تنسَ الماء!</b><span id="wtext">هل شربت ماءً؟ سعر الزجاجة 25.76 جنيه بعد الخدمة.</span><p class="dream">يلي شرب مي وما سجّلها، رح أبعتلو Ash ع المنام.</p>
+<div><button id="wyes">بعترف، شربت مي</button><button id="wno" aria-pressed="false">والله ما شربت مي</button></div></div>
 <h2 style="margin:20px 0 4px">ماذا طلبت؟</h2>
 <p class="note">إذا تشاركت صنفاً مع غيرك، فاضغط «صنف مشترك». السعر النهائي يشمل 12% خدمة.</p>
 <div id="items"></div>
@@ -166,7 +168,7 @@ function draw(){
   $('sh'+i).disabled=!x.k&&x.n>=max;$('sh'+i).setAttribute('aria-expanded',!!x.k);$('sh'+i).textContent=x.k?'إلغاء المشاركة':'صنف مشترك';$('box'+i).hidden=!x.k;
   $('it'+i).classList.toggle('on',u>0);$('mine'+i).textContent=u?'عليك '+f(u*ITEMS[i][3]*RATE):''});
  const w=units(me.q[0]);if(w)me.nowater=false;
- $('wno').setAttribute('aria-pressed',me.nowater);$('wyes').disabled=$('np0').disabled;$('wyes').textContent=w?'أضف زجاجة أخرى':'نعم، أضف زجاجة';
+ $('wno').setAttribute('aria-pressed',me.nowater);$('wyes').disabled=$('np0').disabled;$('wyes').textContent=w?'كمان وحدة':'بعترف، شربت مي';
  $('wtext').textContent=w?`مسجّل عليك: ${qty(me.q[0])}. تأكّد من العدد.`:me.nowater?'حسناً، لن يُحسب عليك ماء.':'هل شربت ماءً؟ سعر الزجاجة 25.76 جنيه بعد الخدمة.';
  const s=total(me.q),p=num(me.paid),scale=Math.max(CAP,s);
  $('sum').textContent=f(s)+' جنيه';$('g1').style.width=Math.min(s,CAP)/scale*100+'%';$('g2').style.right=CAP/scale*100+'%';$('g2').style.width=Math.max(0,s-CAP)/scale*100+'%';
