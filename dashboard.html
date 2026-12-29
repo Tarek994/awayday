@@ -23,7 +23,7 @@ h1{font-size:34px}h2{font-size:23px;margin-bottom:10px}
 .meter{height:16px;border-radius:8px;background:#2a0a24;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--sun)}
 #cover{margin:8px 0 0;color:#f0dfeb}
-#login{max-width:520px;margin-top:22px}#login div{display:flex;gap:8px;margin-top:4px}#login p{color:#f0dfeb;font-size:15px}
+#login{max-width:420px;margin-top:22px;display:grid;gap:6px}#login button{margin-top:12px}
 section{padding-block:26px;border-bottom:1px solid var(--line)}
 button,.btn{font:inherit;font-weight:500;color:var(--ink);background:#fff;border:1.5px solid #9d8797;border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer}
 button:disabled{opacity:.45;cursor:default}
@@ -60,7 +60,7 @@ dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;border-bo
 <body>
 <div class="top"><div class="in">
 <div class="bar"><h1>لوحة المتابعة</h1><div class="bar"><button class="go" id="refresh" hidden>تحديث</button><button id="out" hidden>خروج</button></div></div>
-<form id="login" hidden><label for="key">رابط اللوحة الخاص أو المفتاح</label><div><input id="key" type="password" autocomplete="current-password" required><button class="go">دخول</button></div><p>تحتاج إلى إدخاله مرة واحدة فقط على هذا الجهاز.</p></form>
+<form id="login" hidden><label for="user">اسم المستخدم</label><input id="user" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" required><label for="pass">كلمة السر</label><input id="pass" type="password" autocomplete="current-password" dir="ltr" required><button class="go" id="enter">دخول</button></form>
 <div id="sums" hidden>
 <div id="stats"></div>
 <div class="meter" aria-hidden="true"><i id="fill"></i></div>
@@ -96,7 +96,7 @@ dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;border-bo
 {
 const SAVED='uva-split-admin';
 const store=v=>{try{if(v)localStorage.setItem(SAVED,v);else if(v==='')localStorage.removeItem(SAVED);return localStorage.getItem(SAVED)||''}catch(e){return''}};
-let KEY=(location.hash.match(/^#([a-f0-9]{32})$/)||[])[1]||store();
+let KEY=store();if(location.hash)history.replaceState(null,'',location.pathname);
 const gate=on=>{$('login').hidden=!on;for(const i of['refresh','out','sums','main'])$(i).hidden=on};
 const leave=()=>{KEY='';store('');history.replaceState(null,'',location.pathname);gate(true)};
 let S={responses:[],people:[],events:[]},rows=[],filter='all',busy=false,armed='';
@@ -160,7 +160,7 @@ function draw(){build();
  $('cpideas').disabled=!said.some(w=>w.r.idea);$('cprem').disabled=!count('miss');$('cpsum').disabled=$('csv').disabled=!rows.length}
 async function run(action,data={},msg='',fn='organizer'){if(busy)return false;busy=true;$('refresh').disabled=true;say('جارٍ التحميل');
  try{S=await api(fn,{p_key:KEY,p_action:action,p_data:data});if(!KEY)return false;store(KEY);gate(false);draw();say(msg||'آخر تحديث: '+when(Date.now()));return true}
- catch(e){if(e.message==='400'&&action==='load'){leave();say('المفتاح غير صحيح.')}else say('لم تتم العملية. تحقق من الاتصال ثم حاول مرة أخرى.');if($('login').hidden&&$('main').hidden)$('refresh').hidden=false;return false}
+ catch(e){if(e.message==='400'&&action==='load'){leave();say('انتهت الجلسة. سجّل الدخول من جديد.')}else say('لم تتم العملية. تحقق من الاتصال ثم حاول مرة أخرى.');if($('login').hidden&&$('main').hidden)$('refresh').hidden=false;return false}
  finally{busy=false;$('refresh').disabled=false}}
 async function copy(t){try{await navigator.clipboard.writeText(t);say('تم النسخ.')}catch(e){say('تعذّر النسخ على هذا الجهاز.')}scrollTo({top:0})}
 $('refresh').onclick=()=>run('load');
@@ -185,7 +185,10 @@ $('csv').onclick=()=>{const c=v=>{let t=String(v??'');if(typeof v==='string'&&/^
  const t=[['الاسم','الحالة','الطلبات','قيمة الطلب','دفع في المطعم','سداد لاحق','الباقي عليه','له','فوق الـ300','متبقٍ من الـ300','يستلم مع الـ300','ملاحظات','اقتراحات'],...rows.map(w=>w.r?[w.name,ST[w.st],w.r.q.map((x,i)=>units(x)?`${ITEMS[i][0]} (${qty(x)})`:'').filter(Boolean).join('، '),w.total,w.paid,w.later,Math.max(0,w.bal),Math.max(0,-w.bal),Math.max(0,r2(w.total-CAP)),Math.max(0,r2(CAP-w.total)),r2(CAP-w.bal),w.r.note,w.r.idea]:[w.name,ST[w.st],'','',w.joint!=null?`${f(w.joint)} مع ${w.pair.name}`:w.col??''])].map(l=>l.map(c).join(',')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='awayday.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&KEY&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))run('load')});
-$('login').onsubmit=e=>{e.preventDefault();const m=$('key').value.trim().match(/(?:^|#)([a-f0-9]{32})$/);if(!m){say('المفتاح غير صحيح.');return}KEY=m[1];$('key').value='';run('load')};
+$('login').onsubmit=async e=>{e.preventDefault();$('enter').disabled=true;say('جارٍ الدخول');
+ try{const k=await api('organizer_login',{p_user:$('user').value,p_pass:$('pass').value});$('pass').value='';
+  if(/^[a-f0-9]{32}$/.test(k)){KEY=k;await run('load')}else say(k==='wait'?'محاولات كثيرة خاطئة. حاول بعد ربع ساعة.':'اسم المستخدم أو كلمة السر غير صحيحة.')}
+ catch(err){say('تعذّر الاتصال. حاول مرة أخرى.')}finally{$('enter').disabled=false}};
 $('out').onclick=()=>{leave();location.reload()};
 KEY?run('load'):gate(true);
 }

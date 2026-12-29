@@ -12,7 +12,7 @@
 :root{color-scheme:light;--grape:#3b1033;--grape2:#5a1d4e;--paper:#fff;--ink:#23101f;--soft:#6d5a69;--line:#d9ced6;--sun:#ffd43b;--bad:#b3122e;--tint:#f7f0f5}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--grape);color:var(--ink);font:16px/1.55 Poppins,Tajawal,Tahoma,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--grape) url(pattern.svg) 50% 0/270px;color:var(--ink);font:16px/1.55 Poppins,Tajawal,Tahoma,sans-serif;overflow-x:clip}
 main{max-width:640px;margin:auto;padding:28px 16px 190px}
 nav{background:var(--grape2)}
 nav div{max-width:640px;margin:auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;color:#fff}
@@ -20,7 +20,12 @@ nav .btn{background:none;color:#fff;border-color:#b79bb0}
 h1,h2{line-height:1.2;margin:0}
 h1{font-size:36px;color:#fff}
 h2{font-size:23px}
-header p{color:#f0dfeb;margin:6px 0 20px}
+.lead{color:#fff;margin:0 0 18px;font-weight:500}
+.hero{background:#2a0a24;border-bottom:2px solid var(--sun);overflow:hidden}
+.hero>div{position:relative;max-width:640px;height:264px;margin:auto;padding:16px;padding-left:min(46%,285px);display:flex;flex-direction:column;justify-content:center;gap:12px}
+.hero>div::before{content:'';position:absolute;inset:0 auto 0 0;width:64%;background:url(host.jpg) 50% 32%/cover;opacity:.7;-webkit-mask:linear-gradient(90deg,#0000,#000 16%,#000 55%,#0000);mask:linear-gradient(90deg,#0000,#000 16%,#000 55%,#0000)}
+.hero h1,.hero p{position:relative}
+.hero p{margin:0;color:var(--sun);font-size:21px;font-weight:700;line-height:1.4}
 .paper{background:var(--paper);padding:22px 18px 30px;margin-bottom:22px;
  --z:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;
  -webkit-mask:var(--z);mask:var(--z)}
@@ -49,8 +54,11 @@ button:disabled{opacity:.35;cursor:default}
 .share .top+.top{margin-top:8px}
 .on{background:linear-gradient(var(--tint),var(--tint)) no-repeat 0/100% 100%;margin-inline:-18px;padding-inline:18px}
 .on .share{background:#fff}
-.water{background:var(--sun);border-radius:10px;padding:14px;margin:14px 0 4px}
-.water b{display:block}
+.water{position:relative;overflow:hidden;background:var(--sun);border-radius:10px;padding:14px;margin:14px 0 4px}
+.water::before{content:'';position:absolute;inset:0 auto 0 0;width:50%;background:url(dream.jpg) 50% 40%/cover;opacity:.75;-webkit-mask:linear-gradient(90deg,#000 55%,#0000);mask:linear-gradient(90deg,#000 55%,#0000)}
+.water>*{position:relative}
+.water>b,.water>span,.water>p{display:block;margin:0;padding-left:44%}
+.water .dream{font-weight:700;margin-top:8px}
 .water div{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .water button[aria-pressed=true]{background:var(--grape);color:#fff;border-color:var(--grape)}
 .rows{margin:10px 0}
@@ -79,12 +87,13 @@ select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px
 </head>
 <body>
 <nav aria-label="التنقل"><div><b>الأواي داي</b><a class="btn" href="dashboard.html" lang="en" dir="ltr">Admin</a></div></nav>
+<header class="hero"><div><h1>حساب الأواي داي</h1><p>دفعت عنكم وساكت، بس شايفكم كلكم.</p></div></header>
 <main id="calc">
-<header><h1>حساب الأواي داي</h1><p>حدّد ما أكلته وشربته، واعرف حسابك من مبلغ الـ300 جنيه المخصص لك.</p></header>
+<p class="lead">حدّد ما أكلته وشربته، واعرف حسابك من مبلغ الـ300 جنيه المخصص لك.</p>
 <section class="paper">
 <label for="who">اسمك</label><select id="who"><option value="">جارٍ تحميل الأسماء</option></select>
 <div id="other" hidden><label for="name" class="gap">اكتب اسمك</label><input id="name" autocomplete="name" maxlength="40"></div>
-<div class="water" id="water"><b>لا تنسَ الماء!</b><span id="wtext">هل شربت ماءً؟ سعر الزجاجة 25.76 جنيه بعد الخدمة.</span>
+<div class="water" id="water"><b>لا تنسَ الماء!</b><span id="wtext">هل شربت ماءً؟ سعر الزجاجة 25.76 جنيه بعد الخدمة.</span><p class="dream">يلي شرب مي وما سجّلها، رح ابعتله Ash ع المنام.</p>
 <div><button id="wyes">نعم، أضف زجاجة</button><button id="wno" aria-pressed="false">لم أشرب ماءً</button></div></div>
 <h2 style="margin:20px 0 4px">ماذا طلبت؟</h2>
 <p class="note">إذا تشاركت صنفاً مع غيرك، فاضغط «صنف مشترك». السعر النهائي يشمل 12% خدمة.</p>
@@ -98,7 +107,7 @@ select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px
 <label for="note" class="gap">ملاحظاتك (اختياري)</label><textarea id="note" class="short" maxlength="400"></textarea>
 <label for="idea" class="gap">كيف يمكننا تحسين اليوم الترفيهي في المرة القادمة؟ (اختياري)</label><textarea id="idea" class="short" maxlength="400"></textarea>
 <p class="note">تصل ملاحظاتك واقتراحاتك إلى المنظّم مع اسمك.</p>
-<div class="acts"><button class="go" id="send">إرسال</button><button id="copy">نسخ الفاتورة</button><button id="clear">بدء من جديد</button></div>
+<div class="acts"><button class="go" id="send">إرسال</button><button id="save">تنزيل الفاتورة</button><button id="clear">بدء من جديد</button></div>
 <p id="say" role="status"></p>
 <p class="note">لن يصل حسابك إلى المنظّم إلا بعد الضغط على «إرسال». يمكنك التعديل والإرسال مرة أخرى من الجهاز نفسه.</p>
 </section>
@@ -108,8 +117,6 @@ select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px
 <script>
 {
 const KEY='uva-split-g1';
-// Old organizer links keep working.
-if(/^#[a-f0-9]{32}$/.test(location.hash))location.replace('dashboard.html'+location.hash);
 const blank=()=>({person:'',name:'',paid:'',note:'',idea:'',nowater:false,q:ITEMS.map(()=>({n:0,k:0,m:2}))});
 const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
 let me={...blank(),id:newId(),sent:false},busy=false;
@@ -121,9 +128,26 @@ function verdict(s){return s>CAP?`طلبك يزيد على الـ300 بمقدا�
 function final(s,p){const g=r2(CAP+p-s);return g>0?`المبلغ الذي ستستلمه: ${f(g)} جنيه`:g<0?`المبلغ الذي عليك دفعه: ${f(-g)} جنيه`:'لا شيء لك ولا عليك'}
 function settle(s,p){if(p===null)return'اكتب ما دفعته في المطعم لتظهر النتيجة النهائية.';const d=r2(p-s);
  return(d>0?`الـ300 المخصصة لك، زائد ${f(d)} دفعتها أكثر من قيمة طلبك.`:d<0?`الـ300 المخصصة لك، ناقص ${f(-d)} لم تدفعها من قيمة طلبك.`:'الـ300 المخصصة لك كاملة، لأن ما دفعته مطابق لقيمة طلبك.')+(s>CAP?` كلفة طلبك عليك فوق الـ300 هي ${f(s-CAP)}.`:'')}
-const flat=t=>String(t||'').replace(/\s+/g,' ').replace(/\[UVA:/g,'').replace(/الاسم: /g,'الاسم ').trim();
-const NOTE='ملاحظات: ',IDEA='اقتراح للمرة القادمة: ';
-function message(o){const s=total(o.q),p=num(o.paid);return['حساب الأواي داي','الاسم: '+o.name.trim(),'',...o.q.map((x,i)=>units(x)?`• ${ITEMS[i][0]} (${qty(x)}): ${f(units(x)*ITEMS[i][3]*RATE)}`:'').filter(Boolean),'','المجموع بعد الخدمة: '+f(s)+' جنيه',p===null?'':'المدفوع في المطعم: '+f(p)+' جنيه',p===null?verdict(s):final(s,p),settle(s,p),'',flat(o.note)&&NOTE+flat(o.note),flat(o.idea)&&IDEA+flat(o.idea)].filter((l,i,a)=>l||a[i-1]).join('\n')}
+// Receipt as an image: easy to keep or share from a phone.
+async function receipt(o){
+ const s=total(o.q),p=num(o.paid),sub=o.q.reduce((a,x,i)=>a+units(x)*ITEMS[i][3],0),rows=o.q.map((x,i)=>[x,ITEMS[i]]).filter(([x])=>units(x));
+ await Promise.all(['400','500','700'].map(w=>document.fonts.load(w+' 20px Poppins, Tajawal','فاتورة 12'))).catch(()=>{});
+ const W=720,M=40,c=document.createElement('canvas'),g=c.getContext('2d'),font=(z,w=400)=>g.font=`${w} ${z}px Poppins,Tajawal,Tahoma,sans-serif`;
+ const wrap=(t,w)=>{const l=[''];for(const a of t.split(' ')){const n=(l[l.length-1]+' '+a).trim();if(g.measureText(n).width>w&&l[l.length-1])l.push(a);else l[l.length-1]=n}return l};
+ font(28,700);const big=wrap(final(s,p),W-2*M-48);font(19);const why=wrap(settle(s,p),W-2*M-48);
+ const box=44+big.length*40+why.length*30,H=150+56+rows.length*66+5*44+30+box+40;
+ c.width=W*2;c.height=H*2;g.scale(2,2);
+ const R=(t,y,col='#23101f')=>{g.direction='rtl';g.textAlign='right';g.fillStyle=col;g.fillText(t,W-M,y)},L=(t,y,x=M,col='#23101f')=>{g.direction='ltr';g.textAlign='left';g.fillStyle=col;g.fillText(t,x,y)};
+ const rule=y=>{g.strokeStyle='#d9ced6';g.setLineDash([5,5]);g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();g.setLineDash([])};
+ g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#3b1033';g.fillRect(0,0,W,128);g.fillStyle='#ffd43b';g.fillRect(0,128,W,4);
+ font(34,700);R('فاتورة الأواي داي',58,'#fff');font(22,500);R(o.name.trim(),98,'#ffd43b');
+ let y=184;font(17,500);R('الصنف',y,'#6d5a69');L('السعر',y,230,'#6d5a69');L('المجموع',y,M,'#6d5a69');y+=16;rule(y);
+ for(const [x,t] of rows){font(21,700);R(t[0],y+30);font(16);R('الكمية: '+qty(x),y+54,'#6d5a69');font(20);L(f(t[3]),y+38,230);font(20,700);L(f(units(x)*t[3]),y+38);y+=66;rule(y)}
+ for(const [a,b,w] of [['المجموع قبل الخدمة',f(sub),400],['خدمة 12%',f(s-sub),400],['قيمة الطلب بعد الخدمة',f(s),700],['دفعت في المطعم',f(p),400],['المبلغ المخصص لك',f(CAP),400]]){font(20,w);R(a,y+31);L(b,y+31);y+=44}
+ y+=22;g.fillStyle='#f7f0f5';g.fillRect(M,y,W-2*M,box);g.fillStyle='#ffd43b';g.fillRect(W-M-6,y,6,box);
+ const T=(t,y,col)=>{g.direction='rtl';g.textAlign='right';g.fillStyle=col;g.fillText(t,W-M-26,y)};
+ y+=44;font(28,700);for(const l of big){T(l,y,'#3b1033');y+=40}font(19);for(const l of why){T(l,y,'#23101f');y+=30}
+ return c}
 const stepper=(i,k,l)=>`<div class="step"><button id="${k}p${i}" data-i="${i}" data-k="${k}" data-d="1" aria-label="زيادة ${l}">+</button><output id="${k}v${i}"></output><button id="${k}m${i}" data-i="${i}" data-k="${k}" data-d="-1" aria-label="إنقاص ${l}">−</button></div>`;
 $('items').innerHTML=ITEMS.map(([a,e,,p],i)=>`<div class="item" id="it${i}"><div class="top"><div class="nm"><b>${a}</b>${e?`<span class="en" dir="ltr" lang="en">${e}</span>`:''}<small>${f(p)} قبل الخدمة، <strong>${f(p*RATE)}</strong> بعدها</small></div>${stepper(i,'n',a)}</div><div class="sub"><button id="sh${i}" data-share="${i}" aria-expanded="false">صنف مشترك</button><span class="mine" id="mine${i}"></span></div><div class="share" id="box${i}" hidden><div class="top"><span>الكمية المشتركة؟</span>${stepper(i,'k','العدد المشترك')}</div><div class="top"><span>عدد الأشخاص وأنت منهم؟</span>${stepper(i,'m','عدد الأشخاص')}</div></div></div>`).join('');
 
@@ -151,7 +175,6 @@ function draw(){
  $('verdict').textContent=s?p===null?verdict(s):final(s,p):'';$('settle').textContent=s?settle(s,p):'';
  if(!busy)$('send').textContent=me.sent?'إرسال التعديل':'إرسال';
  save()}
-async function copy(t,el){try{await navigator.clipboard.writeText(t);el.textContent='تم النسخ.'}catch(e){el.textContent='تعذّر النسخ على هذا الجهاز.'}}
 function ready(){let bad='';if(!me.person)bad='who';else if(!me.name.trim())bad='name';else if(!total(me.q))bad='items';else if(!units(me.q[0])&&!me.nowater)bad='water';else if(num(me.paid)===null)bad='paid';
  if(!bad)return true;
  $('say').textContent={who:'اختر اسمك من القائمة أولاً.',name:'اكتب اسمك أولاً.',items:'اختر طلباتك أولاً.',water:'أجب عن سؤال الماء أولاً.',paid:'اكتب المبلغ الذي دفعته في المطعم. إن لم تدفع فاكتب 0.'}[bad];
@@ -164,7 +187,7 @@ for(const k of['name','paid','note','idea'])$(k).oninput=e=>{me[k]=e.target.valu
 $('send').onclick=()=>{if(busy||!ready())return;busy=true;$('send').disabled=true;$('send').textContent='جارٍ الإرسال';$('say').textContent='';
  const was=me.person,done=async ok=>{if(ok)me.sent=true;await loadRoster();busy=false;$('send').disabled=false;draw();$('say').textContent=ok?'تم الإرسال، شكراً لك.':was&&!me.person?'هذا الاسم سُجّل من جهاز آخر. اختر اسمك مرة أخرى، أو تواصل مع المنظّم.':'لم يتم الإرسال. تحقق من الاتصال ثم حاول مرة أخرى.'};
  api('submit_order',{p_order:{id:me.id,person:me.person==='other'?null:+me.person,name:me.name,paid:num(me.paid),note:me.note,idea:me.idea,q:me.q}}).then(()=>done(true),()=>done(false))};
-$('copy').onclick=()=>{if(ready())copy(message(me),$('say'))};
+$('save').onclick=async()=>{if(!ready())return;try{const c=await receipt(me),b=await new Promise(r=>c.toBlob(r,'image/png')),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='awayday-receipt.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);$('say').textContent='تم تنزيل الفاتورة صورةً على جهازك.'}catch(e){$('say').textContent='تعذّر تنزيل الفاتورة على هذا الجهاز.'}};
 let armed=0;$('clear').onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();$('say').textContent='اضغط مرة أخرى لمسح طلباتك.';return}armed=0;me=me.sent?{...blank(),id:me.id,sent:true,person:me.person,name:me.name}:{...blank(),id:newId(),sent:false};fill();showRoster();$('say').textContent='تم مسح الطلبات.'};
 function fill(){$('name').value=me.name;$('paid').value=me.paid;$('note').value=me.note;$('idea').value=me.idea;draw()}
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
