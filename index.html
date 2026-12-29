@@ -132,7 +132,7 @@ const NOBILL='لا يوجد عليك حساب في هذه الفاتورة.';
 // One net result: the allowance plus or minus the difference paid at the restaurant.
 function final(s,p){const g=r2(CAP+p-s);return g>0?`المبلغ الذي ستستلمه: ${f(g)} جنيه`:g<0?`المبلغ الذي عليك دفعه: ${f(-g)} جنيه`:'لا شيء لك ولا عليك'}
 function settle(s,p){if(p===null)return'اكتب ما دفعته في المطعم لتظهر النتيجة النهائية.';const d=r2(p-s);
- return(d>0?`الـ300 المخصصة لك، زائد ${f(d)} دفعتها أكثر من قيمة طلبك.`:d<0?`الـ300 المخصصة لك، ناقص ${f(-d)} لم تدفعها من قيمة طلبك.`:'الـ300 المخصصة لك كاملة، لأن ما دفعته مطابق لقيمة طلبك.')+(s>CAP?` كلفة طلبك عليك فوق الـ300 هي ${f(s-CAP)}.`:'')}
+ return(d>0?`قيمة طلبك ${f(s)}، ودفعت ${f(p)} في المطعم. الزائد ${f(d)} يُضاف إلى الـ300.`:d<0?`قيمة طلبك ${f(s)}، ودفعت منها ${f(p)} في المطعم. الباقي ${f(-d)} دفعه المنظّم عنك، ولذلك يُخصم من الـ300.`:'الـ300 المخصصة لك كاملة، لأن ما دفعته مطابق لقيمة طلبك.')+(s>CAP?` كلفة طلبك عليك فوق الـ300 هي ${f(s-CAP)}.`:'')}
 // Receipt as an image: easy to keep or share from a phone.
 async function receipt(o){
  const s=total(o.q),p=num(o.paid),sub=o.q.reduce((a,x,i)=>a+units(x)*ITEMS[i][3],0),rows=o.q.map((x,i)=>[x,ITEMS[i]]).filter(([x])=>units(x));
