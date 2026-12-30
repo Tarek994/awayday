@@ -57,6 +57,7 @@ button:disabled{opacity:.35;cursor:default}
 .on{background:linear-gradient(var(--tint),var(--tint)) no-repeat 0/100% 100%;margin-inline:-18px;padding-inline:18px}
 .on .share{background:#fff}
 [hidden]{display:none!important}
+.tip{background:#f7f0f5;border-right:5px solid var(--sun);padding:12px 14px;margin:12px 0;line-height:1.7}.share .tip{margin:10px 0 0;font-size:15px}
 #skip{padding-top:18px;scroll-margin-top:16px}#skip p{margin:10px 0 0;font-weight:700}.note a{color:inherit;font-weight:700}
 .water{position:relative;overflow:hidden;background:var(--sun);border-radius:10px;padding:14px;margin:14px 0 4px}
 .water::before{content:'';position:absolute;inset:0 auto 0 0;width:46%;background:url(dream.jpg?v=2) 50% 30%/cover;-webkit-mask:linear-gradient(90deg,#000 78%,#0000);mask:linear-gradient(90deg,#000 78%,#0000)}
@@ -102,7 +103,8 @@ select{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px
 <div class="water" id="water"><b>لا تنسَ الماء!</b><span id="wtext">هل شربت ماءً؟ سعر الزجاجة 25.76 جنيه بعد الخدمة.</span><p class="dream">يلي شرب مي وما سجّلها، رح أبعتلو Ash ع المنام.</p>
 <div><button id="wyes">بعترف، شربت مي</button><button id="wno" aria-pressed="false">والله ما شربت مي</button></div></div>
 <h2 style="margin:20px 0 4px">ماذا طلبت؟</h2>
-<p class="note">إذا تشاركت صنفاً مع غيرك، فاضغط «صنف مشترك». السعر النهائي يشمل 12% خدمة. <a href="#skip">ليس لك طلبات في هذه الفاتورة؟</a></p>
+<p class="note">السعر النهائي يشمل 12% خدمة. <a href="#skip">ليس لك طلبات في هذه الفاتورة؟</a></p>
+<p class="tip"><b>تشاركتم في صنف واحد؟</b> اضغط «صنف مشترك» تحته، واكتب عدد كل من تشاركوا فيه وأنت منهم. يجب أن يسجّله كل شخص منكم من عنده، وبالعدد نفسه.<br>مثال: طبق أكلته مع صديقين، فالعدد 3، وعلى كل واحد ثلث السعر.<br>إذا سجّلته صنفاً مشتركاً، فلا تضفه مرة أخرى بزر +، إلا إذا أخذت واحداً لك وحدك أيضاً.</p>
 <div id="items"></div>
 <div id="skip"><div class="acts"><button id="noitems" aria-pressed="false">ليس لي طلبات في هذه الفاتورة</button></div><p id="skiptext" role="status"></p></div>
 </div>
@@ -159,7 +161,7 @@ async function receipt(o){
  y+=44;font(28,700);for(const l of big){T(l,y,'#3b1033');y+=40}font(19);for(const l of why){T(l,y,'#23101f');y+=30}
  return c}
 const stepper=(i,k,l)=>`<div class="step"><button id="${k}p${i}" data-i="${i}" data-k="${k}" data-d="1" aria-label="زيادة ${l}">+</button><output id="${k}v${i}"></output><button id="${k}m${i}" data-i="${i}" data-k="${k}" data-d="-1" aria-label="إنقاص ${l}">−</button></div>`;
-$('items').innerHTML=ITEMS.map(([a,e,,p],i)=>`<div class="item" id="it${i}"><div class="top"><div class="nm"><b>${a}</b>${e?`<span class="en" dir="ltr" lang="en">${e}</span>`:''}<small>${f(p)} قبل الخدمة، <strong>${f(p*RATE)}</strong> بعدها</small></div>${stepper(i,'n',a)}</div><div class="sub"><button id="sh${i}" data-share="${i}" aria-expanded="false">صنف مشترك</button><span class="mine" id="mine${i}"></span></div><div class="share" id="box${i}" hidden><div class="top"><span>الكمية المشتركة؟</span>${stepper(i,'k','العدد المشترك')}</div><div class="top"><span>عدد الأشخاص وأنت منهم؟</span>${stepper(i,'m','عدد الأشخاص')}</div></div></div>`).join('');
+$('items').innerHTML=ITEMS.map(([a,e,,p],i)=>`<div class="item" id="it${i}"><div class="top"><div class="nm"><b>${a}</b>${e?`<span class="en" dir="ltr" lang="en">${e}</span>`:''}<small>${f(p)} قبل الخدمة، <strong>${f(p*RATE)}</strong> بعدها</small></div>${stepper(i,'n',a)}</div><div class="sub"><button id="sh${i}" data-share="${i}" aria-expanded="false">صنف مشترك</button><span class="mine" id="mine${i}"></span></div><div class="share" id="box${i}" hidden><div class="top"><span>الكمية المشتركة؟</span>${stepper(i,'k','العدد المشترك')}</div><div class="top"><span>عدد الأشخاص وأنت منهم؟</span>${stepper(i,'m','عدد الأشخاص')}</div><p class="tip" id="tip${i}"></p></div></div>`).join('');
 
 let roster=null;
 async function loadRoster(){try{roster=await api('roster',{});
@@ -175,7 +177,7 @@ function draw(){
  me.q.forEach((x,i)=>{const max=ITEMS[i][2],u=units(x);
   for(const k of['n','k','m'])$(k+'v'+i).textContent=x[k];
   $('np'+i).disabled=$('kp'+i).disabled=x.n+x.k>=max;$('nm'+i).disabled=!x.n;$('km'+i).disabled=x.k<=1;$('mm'+i).disabled=x.m<=2;$('mp'+i).disabled=x.m>=30;
-  $('sh'+i).disabled=!x.k&&x.n>=max;$('sh'+i).setAttribute('aria-expanded',!!x.k);$('sh'+i).textContent=x.k?'إلغاء المشاركة':'صنف مشترك';$('box'+i).hidden=!x.k;
+  $('sh'+i).setAttribute('aria-expanded',!!x.k);$('sh'+i).textContent=x.k?'إلغاء المشاركة':'صنف مشترك';$('box'+i).hidden=!x.k;$('tip'+i).textContent=x.m===2?'يُقسم السعر عليك وعلى شخص آخر. يجب أن يسجّل هو أيضاً هذا الصنف ويكتب العدد 2.':`يُقسم السعر على ${x.m} وأنت منهم. يجب أن يسجّل كل واحد من الباقين هذا الصنف ويكتب العدد ${x.m}.`;if(x.k&&x.n)$('tip'+i).textContent+=` انتبه: مسجّل عليك أيضاً ${x.n} لك وحدك.`;
   $('it'+i).classList.toggle('on',u>0);$('mine'+i).textContent=u?'عليك '+f(u*ITEMS[i][3]*RATE):''});
  const w=units(me.q[0]);if(w)me.nowater=false;
  $('wno').setAttribute('aria-pressed',me.nowater);$('wyes').disabled=$('np0').disabled;$('wyes').textContent=w?'كمان وحدة':'بعترف، شربت مي';
@@ -197,12 +199,14 @@ function ready(){let bad='';if(!me.person)bad='who';else if(!me.name.trim())bad=
 // Choosing "nothing" sets the picked items aside; choosing it again brings them back.
 let kept=null;
 $('noitems').onclick=()=>{if(me.skip){me.skip='';if(kept)me.q=kept;kept=null}else{kept=me.q;me.skip='pending';me.q=blank().q}draw()};
+// Sharing moves what was already added, so it is not counted twice; cancelling moves it back.
+const moved={};
 $('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;me.skip='';
- if(b.dataset.share){const x=me.q[b.dataset.share];x.k=x.k?0:1}else{const x=me.q[b.dataset.i];x[b.dataset.k]+=+b.dataset.d}draw()};
+ if(b.dataset.share){const i=b.dataset.share,x=me.q[i];if(x.k){x.n=Math.min(x.n+(moved[i]||0),ITEMS[i][2]);x.k=0;moved[i]=0}else{moved[i]=x.n;x.k=x.n||1;x.n=0}}else{const x=me.q[b.dataset.i];x[b.dataset.k]+=+b.dataset.d}draw()};
 $('wyes').onclick=()=>{me.skip='';me.q[0].n++;draw()};$('wno').onclick=()=>{me.nowater=true;me.q[0]={n:0,k:0,m:2};draw()};
 // Another name is another person: start an empty bill, or reopen the one that person already sent.
 $('who').onchange=e=>{const v=e.target.value,p=(roster||[]).find(p=>String(p.id)===v);
- if(me.person){if(me.sent)past[me.person]=me;me={...blank(),id:newId(),sent:false,...past[v]};delete past[v];kept=null;$('say').textContent=''}
+ if(me.person){if(me.sent)past[me.person]=me;for(const i in moved)moved[i]=0;me={...blank(),id:newId(),sent:false,...past[v]};delete past[v];kept=null;$('say').textContent=''}
  me.person=v;if(p)me.name=p.name;else if(!me.sent)me.name='';fill()};
 for(const k of['name','paid','note','idea'])$(k).oninput=e=>{me[k]=e.target.value;draw()};
 $('send').onclick=()=>{if(busy||me.sent||!ready())return;busy=true;$('send').disabled=$('who').disabled=true;$('send').textContent='جارٍ الإرسال';$('say').textContent='';
