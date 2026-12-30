@@ -164,11 +164,17 @@ const stepper=(i,k,l)=>`<div class="step"><button id="${k}p${i}" data-i="${i}" d
 $('items').innerHTML=ITEMS.map(([a,e,,p],i)=>`<div class="item" id="it${i}"><div class="top"><div class="nm"><b>${a}</b>${e?`<span class="en" dir="ltr" lang="en">${e}</span>`:''}<small>${f(p)} قبل الخدمة، <strong>${f(p*RATE)}</strong> بعدها</small></div>${stepper(i,'n',a)}</div><div class="sub"><button id="sh${i}" data-share="${i}" aria-expanded="false">صنف مشترك</button><span class="mine" id="mine${i}"></span></div><div class="share" id="box${i}" hidden><div class="top"><span>الكمية المشتركة؟</span>${stepper(i,'k','العدد المشترك')}</div><div class="top"><span>عدد الأشخاص وأنت منهم؟</span>${stepper(i,'m','عدد الأشخاص')}</div><p class="tip" id="tip${i}"></p></div></div>`).join('');
 
 let roster=null;
-async function loadRoster(){try{roster=await api('roster',{});
- // A reply the organizer deleted can be corrected and sent again.
- for(const p of roster)if(!p.done){if(past[p.id])past[p.id].sent=false;if(me.sent&&me.person===String(p.id))me.sent=false}}catch(e){roster=roster||null}showRoster()}
+// The database decides what was sent; this device only remembers the reply ids.
+let asked=0;
+async function loadRoster(){const n=++asked;let l,r;
+ try{[l,r]=await Promise.all([api('roster',{}),api('my_replies',{p_ids:[me,...Object.values(past)].map(o=>o.id)})])}catch(e){}
+ if(n!==asked)return;
+ if(l){roster=l;const sync=o=>{const x=r.find(z=>z.id===o.id);if(x)Object.assign(o,{sent:true,q:x.q,paid:String(x.paid),skip:x.skip,person:x.person?String(x.person):o.person,name:x.name});else o.sent=false};
+  for(const k in past){sync(past[k]);if(!past[k].sent)delete past[k]}
+  sync(me);fill()}
+ showRoster()}
 function showRoster(){
- const mine=p=>me.sent&&String(p.id)===me.person||!!past[p.id],l=roster||[];
+ const mine=p=>me.sent&&String(p.id)===me.person||!!past[p.id]?.sent,l=roster||[];
  if(roster&&me.person&&me.person!=='other'&&!l.some(p=>String(p.id)===me.person&&(!p.done||mine(p)))){me.person='';me.name=''}
  $('who').innerHTML=`<option value="">${roster?'اختر اسمك':'تعذّر تحميل الأسماء'}</option>`+l.map(p=>`<option value="${p.id}"${p.done&&!mine(p)?' disabled':''}>${esc(p.name)}${p.done?' (تم التسجيل)':''}</option>`).join('')+'<option value="other">اسمي غير موجود</option>';
  $('who').value=me.person;draw()}
@@ -206,17 +212,18 @@ $('items').onclick=e=>{const b=e.target.closest('button');if(!b)return;me.skip='
 $('wyes').onclick=()=>{me.skip='';me.q[0].n++;draw()};$('wno').onclick=()=>{me.nowater=true;me.q[0]={n:0,k:0,m:2};draw()};
 // Another name is another person: start an empty bill, or reopen the one that person already sent.
 $('who').onchange=e=>{const v=e.target.value,p=(roster||[]).find(p=>String(p.id)===v);
- if(me.person){if(me.sent)past[me.person]=me;for(const i in moved)moved[i]=0;me={...blank(),id:newId(),sent:false,...past[v]};delete past[v];kept=null;$('say').textContent=''}
+ if(me.person||past[v]){if(me.sent)past[me.person]=me;for(const i in moved)moved[i]=0;me={...blank(),id:newId(),sent:false,...past[v]};delete past[v];kept=null;$('say').textContent=''}
  me.person=v;if(p)me.name=p.name;else if(!me.sent)me.name='';fill()};
 for(const k of['name','paid','note','idea'])$(k).oninput=e=>{me[k]=e.target.value;draw()};
 $('send').onclick=()=>{if(busy||me.sent||!ready())return;busy=true;$('send').disabled=$('who').disabled=true;$('send').textContent='جارٍ الإرسال';$('say').textContent='';
- const was=me.person,done=async ok=>{if(ok)me.sent=true;await loadRoster();busy=false;$('send').disabled=$('who').disabled=false;draw();if(ok)$('who').scrollIntoView({block:'center'});$('say').textContent=ok?'':was&&!me.person?'هذا الاسم سُجّل من جهاز آخر. اختر اسمك مرة أخرى، أو تواصل مع المنظّم.':'لم يتم الإرسال. تحقق من الاتصال ثم حاول مرة أخرى.'};
+ const was=me.person,done=async ok=>{if(ok)me.sent=true;await loadRoster();ok=me.sent;busy=false;$('send').disabled=$('who').disabled=false;draw();if(ok)$('who').scrollIntoView({block:'center'});$('say').textContent=ok?'':was&&!me.person?'هذا الاسم سُجّل من جهاز آخر. اختر اسمك مرة أخرى، أو تواصل مع المنظّم.':'لم يتم الإرسال. تحقق من الاتصال ثم حاول مرة أخرى.'};
  api('submit_order',{p_order:{id:me.id,person:me.person==='other'?null:+me.person,name:me.name,skip:me.skip,paid:me.skip?0:num(me.paid),note:me.note,idea:me.idea,q:me.q}}).then(()=>done(true),()=>done(false))};
 $('save').onclick=async()=>{if(!ready())return;try{const c=await receipt(me),b=await new Promise(r=>c.toBlob(r,'image/png')),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='awayday-receipt.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),20000);$('say').textContent='تم تنزيل الفاتورة صورةً على جهازك.'}catch(e){$('say').textContent='تعذّر تنزيل الفاتورة على هذا الجهاز.'}};
 let armed=0;$('clear').onclick=()=>{if(Date.now()-armed>4000){armed=Date.now();$('say').textContent='اضغط مرة أخرى لمسح طلباتك.';return}armed=0;me={...blank(),id:newId(),sent:false};fill();showRoster();$('say').textContent='تم مسح الطلبات.'};
 function fill(){$('name').value=me.name;$('paid').value=me.paid;$('note').value=me.note;$('idea').value=me.idea;draw()}
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 fill();loadRoster();
+addEventListener('pageshow',e=>{if(e.persisted&&!busy)loadRoster()});
 }
 </script>
 </body>
